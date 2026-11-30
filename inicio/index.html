@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transportes Don Ramón · Mudanzas y acarreos en Medellín</title>
+<meta name="description" content="Mudanzas pequeñas y grandes, acarreos express y fletes en Medellín, el Valle de Aburrá y todo el país. Cotiza en 2 minutos por WhatsApp.">
+<meta property="og:title" content="Transportes Don Ramón · ¿Necesitas mudanza o acarreo hoy?">
+<meta property="og:description" content="Mudanzas y acarreos en Medellín y alrededores. Cotiza en 2 minutos.">
+<meta property="og:image" content="https://ja2velez.github.io/donramon/publicidad/vista-previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ja2velez.github.io/donramon/inicio/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#b3111a">
+<link rel="icon" href="logo-afiche.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+/* Concepto: el afiche de Don Ramón llevado a la web. Bandas de color de marca (rojo, verde, amarillo),
+   titulares condensados en mayúscula y llamados a la acción grandes que llevan a cotizar. */
+:root {
+  --red: #c8141c;
+  --red-deep: #8f0d13;
+  --green: #0f6b2f;
+  --green-deep: #0a4a21;
+  --yellow: #ffd200;
+  --ink: #141414;
+  --paper: #ffffff;
+  --mist: #f4f2ee;
+  --muted: #5d5a55;
+  --line: #e4e0d8;
+  --display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  --body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.55; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.02; margin: 0; text-wrap: balance; }
+.eyebrow { font-weight: 800; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); margin: 0 0 10px; }
+
+/* Botones */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 800; font-size: 1.05rem; text-decoration: none; border-radius: 16px; padding: 16px 24px; border: 0; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.btn-yellow { background: var(--yellow); color: var(--ink); box-shadow: 0 6px 0 #c9a600; }
+.btn-yellow:hover { box-shadow: 0 4px 0 #c9a600; transform: translateY(2px); }
+.btn-green { background: #25d366; color: #0b2e17; box-shadow: 0 6px 0 #1a9c4b; }
+.btn-green:hover { box-shadow: 0 4px 0 #1a9c4b; transform: translateY(2px); }
+.btn svg { width: 22px; height: 22px; flex: none; }
+
+/* Barra superior */
+.top { position: sticky; top: 0; z-index: 20; background: var(--ink); color: #fff; padding-top: env(safe-area-inset-top, 0px); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.brand b { font-family: var(--display); font-weight: 400; font-size: 1.35rem; letter-spacing: 0.02em; text-transform: uppercase; }
+.top .btn { padding: 10px 16px; font-size: 0.95rem; border-radius: 12px; box-shadow: none; }
+
+/* Hero */
+.hero { background: linear-gradient(160deg, var(--red) 0%, var(--red-deep) 70%); color: #fff; position: relative; overflow: hidden; }
+.hero::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: -1px; height: 90px; background: var(--green); transform: skewY(-3deg); transform-origin: left; }
+.hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 1fr; gap: 36px; align-items: center; padding-block: 56px 110px; }
+.hero h1 { font-size: clamp(2.8rem, 7vw, 5.4rem); }
+.hero h1 em { font-style: normal; color: var(--yellow); display: block; font-size: 1.18em; }
+.tag { display: inline-block; background: var(--yellow); color: var(--ink); font-family: var(--display); text-transform: uppercase; font-size: clamp(1.15rem, 2.4vw, 1.5rem); padding: 6px 14px; transform: rotate(-2deg); margin: 18px 0 18px; }
+.hero p.lead { font-size: 1.12rem; max-width: 34em; margin: 0 0 26px; color: #ffe9ea; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 14px; }
+.hero-photo { position: relative; }
+.hero-photo img { border-radius: 22px; border: 6px solid #fff; box-shadow: 0 24px 50px rgba(0,0,0,.35); transform: rotate(1.5deg); aspect-ratio: 772 / 495; object-fit: cover; width: 100%; }
+.hero-badge { position: absolute; left: -14px; bottom: -22px; background: var(--ink); color: #fff; border-radius: 16px; padding: 12px 16px; display: flex; gap: 10px; align-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
+.hero-badge b { font-family: var(--display); font-weight: 400; font-size: 1.6rem; color: var(--yellow); line-height: 1; }
+.hero-badge span { font-size: 0.85rem; font-weight: 700; line-height: 1.2; }
+
+/* Franja de garantías */
+.proof { background: var(--green); color: #fff; }
+.proof .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-block: 6px 30px; }
+.proof div { display: flex; align-items: center; gap: 12px; justify-content: center; text-align: left; }
+.proof svg { width: 34px; height: 34px; flex: none; color: var(--yellow); }
+.proof b { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 1.2rem; letter-spacing: 0.02em; line-height: 1.05; }
+
+/* Secciones */
+section.block { padding-block: 72px; }
+section.block.alt { background: var(--mist); }
+.head { max-width: 640px; margin-bottom: 34px; }
+.head h2 { font-size: clamp(2rem, 4.6vw, 3.1rem); }
+.head p { color: var(--muted); margin: 12px 0 0; }
+
+/* Servicios */
+.services { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.service { background: var(--paper); border: 2px solid var(--line); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.service .ico { width: 54px; height: 54px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; }
+.service .ico svg { width: 28px; height: 28px; }
+.service h3 { font-size: 1.45rem; color: var(--green); }
+.service p { margin: 0; color: var(--muted); font-size: 0.97rem; }
+
+/* Cómo funciona */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; counter-reset: paso; }
+.step { position: relative; background: var(--paper); border-radius: 20px; padding: 26px 22px 22px; border-top: 6px solid var(--yellow); box-shadow: 0 1px 0 var(--line); min-width: 0; }
+.step::before { counter-increment: paso; content: counter(paso); font-family: var(--display); font-size: 3.4rem; line-height: 1; color: var(--red); display: block; margin-bottom: 6px; }
+.step h3 { font-size: 1.4rem; margin-bottom: 6px; }
+.step p { margin: 0; color: var(--muted); }
+
+/* Vehículos */
+.fleet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.truck { border-radius: 22px; padding: 26px; color: #fff; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.truck.pick { background: var(--ink); }
+.truck.mid { background: var(--green); }
+.truck h3 { font-size: 2rem; color: var(--yellow); }
+.truck p { margin: 0; color: #e9e9e9; }
+.truck ul { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.crew { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
+.crew span { background: var(--mist); border: 2px solid var(--line); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 0.95rem; }
+
+/* Cobertura */
+.zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.zone { background: var(--paper); border-radius: 20px; padding: 22px; border: 2px solid var(--line); min-width: 0; }
+.zone h3 { font-size: 1.35rem; margin-bottom: 10px; }
+.zone h3 small { font-family: var(--body); text-transform: none; font-size: 0.8rem; font-weight: 700; color: var(--red); display: block; margin-top: 4px; letter-spacing: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { background: var(--mist); border-radius: 999px; padding: 5px 12px; font-size: 0.88rem; font-weight: 700; }
+.zone.main { border-color: var(--red); }
+.zone.main .chips span:first-child { background: var(--red); color: #fff; }
+
+/* Recomendaciones */
+.tips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin: 0; padding: 0; list-style: none; }
+.tips li { display: flex; gap: 14px; align-items: flex-start; }
+.tips .n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--yellow); font-weight: 800; display: grid; place-items: center; }
+.tips b { display: block; }
+.tips span.t { color: var(--muted); font-size: 0.97rem; }
+.more { margin-top: 26px; font-weight: 700; }
+
+/* Llamado final */
+.final { background: var(--ink); color: #fff; }
+.final .wrap { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: center; padding-block: 64px; }
+.final h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+.final h2 span { color: var(--yellow); }
+.final p { color: #cfcfcf; margin: 12px 0 24px; max-width: 32em; }
+.qr { background: #fff; border-radius: 20px; padding: 14px; text-align: center; color: var(--ink); width: 210px; }
+.qr img { width: 100%; }
+.qr small { display: block; font-weight: 800; font-size: 0.85rem; margin-top: 6px; }
+
+footer { background: #0b0b0b; color: #9a9a9a; font-size: 0.9rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; padding-block: 22px calc(22px + env(safe-area-inset-bottom, 0px)); }
+footer a { color: #fff; font-weight: 700; text-decoration: none; }
+
+/* Botón flotante de WhatsApp */
+.wa-float { position: fixed; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 30; width: 62px; height: 62px; border-radius: 50%; background: #25d366; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
+.wa-float svg { width: 34px; height: 34px; }
+.wa-float:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .hero .wrap { grid-template-columns: 1fr; padding-block: 40px 100px; }
+  .hero-photo { max-width: 560px; }
+  .services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zones { grid-template-columns: 1fr; }
+  .final .wrap { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .top .btn span.long { display: none; }
+  .proof .wrap { grid-template-columns: 1fr; gap: 14px; justify-items: start; padding-left: 28px; }
+  .proof div { justify-content: flex-start; }
+  .services, .steps, .fleet, .tips { grid-template-columns: 1fr; }
+  section.block { padding-block: 54px; }
+  .cta-row .btn { width: 100%; }
+  .hero-badge { left: 8px; }
+  .qr { width: 180px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <img src="logo-afiche.jpg" alt="Logo de Transportes Don Ramón" width="44" height="44">
+      <b>Don Ramón</b>
+    </a>
+    <a class="btn btn-yellow" href="../">Cotizar <span class="long">ahora</span></a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>¿Necesitas <em>mudanza</em> o acarreo hoy?</h1>
+        <span class="tag">¡Nosotros lo hacemos por ti!</span>
+        <p class="lead">Trasteos y fletes en Medellín, el Valle de Aburrá y todo el país. Llena tus datos en 2 minutos y te enviamos la cotización por WhatsApp.</p>
+        <div class="cta-row">
+          <a class="btn btn-yellow" href="../">Cotiza en 2 minutos →</a>
+          <a class="btn btn-green" href="https://wa.me/573246779520?text=Hola%2C%20quiero%20cotizar%20un%20trasteo" target="_blank" rel="noopener">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8C29 8.7 23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.9-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4a10.4 10.4 0 0 1-1.6-5.6C5.2 10 10 5.3 16 5.3S26.8 10 26.8 15.8 22 26.4 16 26.4zm5.9-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8 0 1.6 1.2 3.2 1.4 3.4.2.2 2.3 3.6 5.7 4.9 2.8 1.1 3.4.9 4 .8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
+            324 677 9520
+          </a>
+        </div>
+      </div>
+      <div class="hero-photo">
+        <img src="camion.jpg" alt="Camión de Transportes Don Ramón en carretera" width="772" height="495">
+        <div class="hero-badge"><b>⚡</b><span>Servicio<br>ya mismo</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="proof">
+    <div class="wrap">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>Atención<br>inmediata</b></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg><b>Rápido<br>y seguro</b></div>
+      <div><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 10h4v11H2zM8 21h9.2c.9 0 1.6-.6 1.8-1.4l1.9-7.2c.3-1.2-.6-2.4-1.9-2.4H14l.8-3.9c.2-1-.1-2-.9-2.6L13 3 8 9z"/></svg><b>El mejor<br>precio</b></div>
+    </div>
+  </div>
+
+  <section class="block" id="servicios">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Servicios</p>
+        <h2>Movemos lo que necesites</h2>
+        <p>Desde un mueble hasta una casa completa, con personal capacitado y vehículos propios.</p>
+      </div>
+      <div class="services">
+        <article class="service">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5L12 12l9-4.5M12 12v9"/></svg></div>
+          <h3>Mudanzas</h3>
+          <p>Pequeñas y grandes: apartaestudios, apartamentos, casas y oficinas.</p>
+        </article>
+        <article class="service">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l3 3.5V16h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg></div>
+          <h3>Acarreos express</h3>
+          <p>¿Compraste una nevera o un sofá? Lo recogemos y lo llevamos hoy mismo.</p>
+        </article>
+        <article class="service">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg></div>
+          <h3>Cuidado total</h3>
+          <p>Cargue y descargue cuidadoso, con amarre y protección en el vehículo.</p>
+        </article>
+        <article class="service">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+          <h3>Medellín y más</h3>
+          <p>Todo el Valle de Aburrá, el Oriente antioqueño y viajes a otras ciudades.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="como">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Así de fácil</p>
+        <h2>Tu trasteo en 3 pasos</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>Llena el formulario</h3>
+          <p>Fecha, lugar de recogida y entrega (puedes marcarlos en el mapa) y lo que vas a trastear. Toma 2 minutos.</p>
+        </div>
+        <div class="step">
+          <h3>Recibe tu cotización</h3>
+          <p>Tu solicitud nos llega por WhatsApp y te respondemos con el precio, sin compromiso.</p>
+        </div>
+        <div class="step">
+          <h3>Llegamos puntuales</h3>
+          <p>Confirmas la fecha y nuestro equipo llega con el vehículo y el personal acordado.</p>
+        </div>
+      </div>
+      <p style="margin-top:28px"><a class="btn btn-yellow" href="../">Empezar mi cotización →</a></p>
+    </div>
+  </section>
+
+  <section class="block" id="vehiculos">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Vehículos</p>
+        <h2>El tamaño justo para tu carga</h2>
+      </div>
+      <div class="fleet">
+        <article class="truck pick">
+          <h3>Pick-up</h3>
+          <p>Ideal para pocos elementos y trasteos pequeños.</p>
+          <ul>
+            <li>Electrodomésticos y muebles sueltos</li>
+            <li>Apartaestudios y habitaciones</li>
+            <li>Acarreos express en la ciudad</li>
+          </ul>
+        </article>
+        <article class="truck mid">
+          <h3>Camión mediano</h3>
+          <p>Para mudanzas completas con espacio de sobra.</p>
+          <ul>
+            <li>Apartamentos y casas completas</li>
+            <li>Oficinas y locales</li>
+            <li>Viajes a otros municipios</li>
+          </ul>
+        </article>
+      </div>
+      <div class="crew">
+        <span>👷 Transporte + 1 ayudante</span>
+        <span>👷👷 Transporte + 2 ayudantes</span>
+        <span>📦 Embalaje</span>
+        <span>🔧 Desarme y armado</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="cobertura">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Cobertura</p>
+        <h2>¿Hasta dónde llegamos?</h2>
+      </div>
+      <div class="zones">
+        <div class="zone main">
+          <h3>Valle de Aburrá<small>Nuestra zona principal</small></h3>
+          <div class="chips"><span>Medellín</span><span>Bello</span><span>Itagüí</span><span>Envigado</span><span>Sabaneta</span><span>La Estrella</span><span>Caldas</span><span>Copacabana</span><span>Girardota</span><span>Barbosa</span></div>
+        </div>
+        <div class="zone">
+          <h3>Oriente antioqueño</h3>
+          <div class="chips"><span>Rionegro</span><span>Guarne</span><span>Marinilla</span><span>El Santuario</span><span>El Retiro</span><span>La Ceja</span><span>El Carmen de Viboral</span></div>
+        </div>
+        <div class="zone">
+          <h3>Resto del país</h3>
+          <p style="margin:0;color:var(--muted)">Hacemos viajes a otros municipios de Antioquia y a otras ciudades de Colombia. Cuéntanos tu destino y te cotizamos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="recomendaciones">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Antes del trasteo</p>
+        <h2>Recomendaciones para una mudanza exitosa</h2>
+      </div>
+      <ul class="tips">
+        <li><span class="n">1</span><div><b>Empaque resistente</b><span class="t">Cajas de cartón grueso, con el fondo reforzado con cinta en forma de “H”.</span></div></li>
+        <li><span class="n">2</span><div><b>Electrodomésticos listos</b><span class="t">Nevera vacía, descongelada y seca; lavadora sin agua y con mangueras sujetas.</span></div></li>
+        <li><span class="n">3</span><div><b>Artículos delicados protegidos</b><span class="t">Vajilla, espejos y televisores bien envueltos y marcados como “FRÁGIL”.</span></div></li>
+        <li><span class="n">4</span><div><b>Permisos y accesos</b><span class="t">Reserva el ascensor de carga y deja pasillos y escaleras despejados.</span></div></li>
+      </ul>
+      <p class="more">Las políticas y condiciones completas están en el <a href="../">formulario de cotización</a>.</p>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <div>
+        <h2>Tu tranquilidad, <span>nuestra misión</span></h2>
+        <p>Escríbenos ahora y recibe tu cotización en minutos. Atendemos servicios para hoy mismo o con fecha programada.</p>
+        <div class="cta-row">
+          <a class="btn btn-yellow" href="../">Cotiza en 2 minutos →</a>
+          <a class="btn btn-green" href="https://wa.me/573246779520?text=Hola%2C%20quiero%20cotizar%20un%20trasteo" target="_blank" rel="noopener">WhatsApp 324 677 9520</a>
+        </div>
+      </div>
+      <div class="qr">
+        <img src="qr.png" alt="Código QR para cotizar en ja2velez.github.io/donramon" width="210" height="210">
+        <small>Escanea y cotiza</small>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© Transportes Don Ramón · Medellín, Colombia</span>
+    <span>WhatsApp: <a href="https://wa.me/573246779520" target="_blank" rel="noopener">324 677 9520</a></span>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/573246779520?text=Hola%2C%20quiero%20cotizar%20un%20trasteo" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8C29 8.7 23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.9-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4a10.4 10.4 0 0 1-1.6-5.6C5.2 10 10 5.3 16 5.3S26.8 10 26.8 15.8 22 26.4 16 26.4zm5.9-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8 0 1.6 1.2 3.2 1.4 3.4.2.2 2.3 3.6 5.7 4.9 2.8 1.1 3.4.9 4 .8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
+</a>
+
+</body>
+</html>
