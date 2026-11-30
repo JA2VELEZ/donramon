@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>Transportes Don Ramón</title>
-<meta name="build" content="1796048399">
+<meta name="build" content="1796056959">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1796048399";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1796056959";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="description" content="Cotiza tu trasteo con Transportes Don Ramón: llena tus datos y envíalos por WhatsApp.">
 <meta property="og:title" content="Transportes Don Ramón · Cotiza tu trasteo">
@@ -123,7 +123,7 @@ h2 small { font-weight: 500; color: var(--muted); font-size: 0.8rem; }
 }
 .stepper output { min-width: 18px; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
 
-.vehicles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vehicles { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .veh { border: 2px solid transparent; background: var(--field); color: var(--fg); border-radius: 18px; padding: 12px 14px; text-align: left; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
 .veh b { font-size: 0.98rem; }
 .veh small { color: var(--muted); font-size: 0.8rem; font-weight: 500; }
@@ -315,8 +315,7 @@ dialog.lightbox img { max-width: calc(100vw - 24px); max-height: calc(100dvh - 9
 
       <h2>🚚 Vehículo</h2>
       <div class="vehicles" id="vehicles">
-        <button type="button" class="veh" data-v="Pick-up" aria-pressed="false"><b>Pick-up</b><small>Pocos elementos o trasteo pequeño</small></button>
-        <button type="button" class="veh" data-v="Camión mediano" aria-pressed="false"><b>Camión mediano</b><small>Apartamento o casa completa</small></button>
+        <button type="button" class="veh" data-v="Camión mediano" aria-pressed="true"><b>Camión mediano</b><small>Para trasteos pequeños y grandes: muebles, electrodomésticos, apartamentos y casas</small></button>
       </div>
       <span class="err-msg" id="vehErr" style="margin-top:-6px">Elige el vehículo.</span>
 
