@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>Transportes Don Ramón</title>
-<meta name="build" content="1796061590">
+<meta name="build" content="1796159162">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1796061590";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1796159162";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="description" content="Cotiza tu trasteo con Transportes Don Ramón: llena tus datos y envíalos por WhatsApp.">
 <meta property="og:title" content="Transportes Don Ramón · Cotiza tu trasteo">
@@ -851,10 +851,10 @@ function stopData(p) {
   const mun = $(p + "Mun").value === OTRO ? v(p + "MunOtro") : $(p + "Mun").value;
   const barSel = $(p + "Bar");
   const bar = ($("f-" + p + "Bar").hidden || barSel.value === OTRO) ? v(p + "BarOtro") : barSel.value;
-  const acceso = `Piso ${v(p + "PisoNum")} · ${v(p + "Piso")}`;
   const mapa = enlaceMapa(p);
   return { [p + "_departamento"]: $(p + "Dep").value, [p + "_municipio"]: mun, [p + "_barrio"]: bar,
-           [p + "_direccion"]: v(p + "Dir"), [p + "_acceso"]: acceso, [p + "_mapa"]: mapa };
+           [p + "_direccion"]: v(p + "Dir"), [p + "_piso"]: Number(v(p + "PisoNum")) || v(p + "PisoNum"),
+           [p + "_tipo_acceso"]: v(p + "Piso"), [p + "_mapa"]: mapa };
 }
 let ultimoGuardado = "";
 function guardarSolicitud() {
@@ -862,14 +862,19 @@ function guardarSolicitud() {
   const lista = ITEMS.filter((n) => counts[n] > 0).map((n) => `${counts[n]} × ${n}`);
   if (v("otros")) lista.push(v("otros"));
   const datos = {
-    nombre: v("nombre"), celular: v("telefono"), fecha: v("fecha"), hora: (yaMismo ? "YA MISMO · " : "") + v("hora"),
+    nombre: v("nombre"), celular: v("telefono"), fecha: v("fecha"), hora: v("hora"), ya_mismo: yaMismo ? "Sí" : "No",
     ...stopData("o"), ...stopData("d"),
     parada: paradaActiva() ? "Sí" : "No",
     ...(paradaActiva() ? { ...stopData("p"), p_que: v("pElem") } : {}),
     elementos: lista.join(", "),
     total_elementos: ITEMS.reduce((t, n) => t + counts[n], 0),
+    otros: v("otros"),
+    // una columna por elemento (cantidad)
+    ...Object.fromEntries(ITEMS.map((n) => ["item:" + n, counts[n] || ""])),
     vehiculo: picked("vehicles")[0] || "", modalidad: picked("modo")[0] || "",
-    opciones: picked("extras").join(", "), pago: picked("pago")[0] || "",
+    embalaje: picked("extras").includes("Embalaje") ? "Sí" : "No",
+    desarme: picked("extras").includes("Desarme y armado de muebles") ? "Sí" : "No",
+    pago: picked("pago")[0] || "",
     politicas: $("acepto").checked ? "Aceptadas" : "No",
   };
   const firma = JSON.stringify(datos);
