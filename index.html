@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>Transportes Don Ramón</title>
-<meta name="build" content="1796166402">
+<meta name="build" content="1796166608">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1796166402";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1796166608";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="description" content="Cotiza tu trasteo con Transportes Don Ramón: llena tus datos y envíalos por WhatsApp.">
 <meta property="og:title" content="Transportes Don Ramón · Cotiza tu trasteo">
@@ -101,7 +101,7 @@ h2 small { font-weight: 500; color: var(--muted); font-size: 0.8rem; }
 .chip:hover { background: var(--field-hover); }
 .chip-now { font-weight: 800; }
 .pay-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-#modo.pay-row { grid-template-columns: 1fr 1fr; }
+#modo.pay-row, #extras.pay-row { grid-template-columns: 1fr 1fr; }
 .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(8px); z-index: 40; max-width: min(92vw, 420px); background: var(--chip-on); color: var(--chip-on-fg); padding: 12px 16px; border-radius: 14px; font-size: 0.92rem; font-weight: 600; line-height: 1.35; box-shadow: 0 8px 24px rgba(0,0,0,.25); opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; text-align: center; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
@@ -322,7 +322,7 @@ dialog.lightbox img { max-width: calc(100vw - 24px); max-height: calc(100dvh - 9
       </div>
 
       <h2>Opciones</h2>
-      <div class="chips" id="extras">
+      <div class="chips pay-row" id="extras">
       </div>
 
       <h2>💳 Forma de pago</h2>
