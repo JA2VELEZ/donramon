@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>Transportes Don Ramón</title>
-<meta name="build" content="1796166989">
+<meta name="build" content="1796168580">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1796166989";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1796168580";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="description" content="Cotiza tu trasteo con Transportes Don Ramón: llena tus datos y envíalos por WhatsApp.">
 <meta property="og:title" content="Transportes Don Ramón · Cotiza tu trasteo">
@@ -84,6 +84,7 @@ h2 small { font-weight: 500; color: var(--muted); font-size: 0.8rem; }
 .field textarea { resize: vertical; min-height: 64px; font-size: 1rem; }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .row > .field { min-width: 0; }
+.row-datos .field label { margin-bottom: auto; }  /* alinea las casillas aunque un rótulo ocupe 2 líneas */
 @media (max-width: 360px) { .row { grid-template-columns: 1fr; } }
 .err-msg { color: var(--danger); font-size: 0.8rem; font-weight: 600; display: none; }
 .field.error .err-msg { display: block; }
@@ -265,15 +266,17 @@ dialog.lightbox img { max-width: calc(100vw - 24px); max-height: calc(100dvh - 9
     <div style="display:flex;flex-direction:column;gap:14px">
 
       <h2>Tus datos</h2>
-      <div class="field" data-req>
-        <label for="nombre">Nombres y apellidos</label>
-        <input id="nombre" autocomplete="name" autocapitalize="words" placeholder="Ej. Juan Carlos Pérez Gómez">
-        <span class="err-msg">Escribe tus nombres y apellidos.</span>
-      </div>
-      <div class="field" data-req>
-        <label for="telefono">Celular</label>
-        <input id="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="300 123 4567">
-        <span class="err-msg">Escribe un celular de contacto.</span>
+      <div class="row row-datos">
+        <div class="field" data-req>
+          <label for="nombre">Nombres y apellidos</label>
+          <input id="nombre" autocomplete="name" autocapitalize="words" placeholder="Ej. Juan Pérez">
+          <span class="err-msg">Escribe tus nombres y apellidos.</span>
+        </div>
+        <div class="field" data-req>
+          <label for="telefono">Celular</label>
+          <input id="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="300 123 4567">
+          <span class="err-msg">Escribe un celular.</span>
+        </div>
       </div>
 
       <h2>¿Cuándo?</h2>
