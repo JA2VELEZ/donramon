@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel Don Ramón</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141414">
+<link rel="icon" href="../logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+/* Panel privado del dueño/conductor: tarjetas de solicitudes con acciones. Fondo oscuro, acento verde limón. */
+:root {
+  --bg: #0f100e; --card: #1b1c19; --card2: #242521; --fg: #f3f3ee; --muted: #a2a299;
+  --line: #2f302b; --accent: #c3f21f; --ink: #141414; --wa: #25d366; --danger: #ff7a6e; --ok: #7bd67f;
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; }
+img { max-width: 100%; }
+.wrap { max-width: 720px; margin: 0 auto; padding-left: max(14px, env(safe-area-inset-left,0px)); padding-right: max(14px, env(safe-area-inset-right,0px)); }
+
+/* Barra superior */
+.top { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top,0px); }
+.top .wrap { display: flex; align-items: center; gap: 10px; padding-block: 12px; }
+.top img { width: 38px; height: 38px; border-radius: 50%; }
+.top b { font-size: 1.1rem; font-weight: 800; flex: 1; }
+.top button { background: var(--card); color: var(--fg); border: 0; border-radius: 10px; font: inherit; font-weight: 700; font-size: .85rem; padding: 8px 12px; cursor: pointer; }
+
+/* Login */
+.login { max-width: 360px; margin: 14vh auto 0; text-align: center; padding: 0 20px; }
+.login img { width: 120px; height: 120px; border-radius: 50%; margin-bottom: 16px; }
+.login h1 { font-size: 1.4rem; margin: 0 0 6px; }
+.login p { color: var(--muted); margin: 0 0 20px; }
+.login input { width: 100%; background: var(--card); border: 2px solid var(--line); color: var(--fg); font: inherit; font-size: 1.1rem; padding: 14px 16px; border-radius: 14px; text-align: center; }
+.login input:focus { outline: none; border-color: var(--accent); }
+.login .msg { color: var(--danger); font-weight: 700; min-height: 1.2em; margin: 10px 0; font-size: .9rem; }
+.btn-main { width: 100%; background: var(--accent); color: var(--ink); border: 0; border-radius: 14px; font: inherit; font-weight: 800; font-size: 1.1rem; padding: 15px; cursor: pointer; margin-top: 10px; }
+
+/* Resumen / filtros */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-block: 14px; }
+.stat { background: var(--card); border-radius: 14px; padding: 12px; text-align: center; }
+.stat b { display: block; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stat span { font-size: .72rem; color: var(--muted); font-weight: 600; }
+.filtros { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+.filtros::-webkit-scrollbar { display: none; }
+.filtros button { flex: none; background: var(--card); color: var(--fg); border: 0; border-radius: 999px; font: inherit; font-weight: 700; font-size: .9rem; padding: 9px 16px; cursor: pointer; }
+.filtros button[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
+
+/* Tarjeta de solicitud */
+.lista { display: flex; flex-direction: column; gap: 12px; padding-bottom: 40px; }
+.card { background: var(--card); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.card.agendado { border: 1px solid var(--ok); }
+.c-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.cod { font-weight: 800; font-size: .95rem; letter-spacing: .02em; }
+.recibido { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.cliente { font-size: 1.15rem; font-weight: 800; }
+.linea { font-size: .92rem; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.linea b { color: var(--fg); font-weight: 700; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { background: var(--card2); border-radius: 999px; padding: 4px 10px; font-size: .8rem; font-weight: 700; }
+.chip.ok { background: #1e3a24; color: var(--ok); }
+.chip.ya { background: #3a3410; color: var(--accent); }
+.precio-row { display: flex; gap: 8px; align-items: center; }
+.precio-row span { color: var(--muted); font-weight: 700; }
+.precio-row input { flex: 1; min-width: 0; background: var(--card2); border: 2px solid var(--line); color: var(--fg); font: inherit; font-weight: 700; padding: 10px 12px; border-radius: 12px; }
+.precio-row input:focus { outline: none; border-color: var(--accent); }
+.acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acciones a, .acciones button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; font-size: .92rem; padding: 12px; cursor: pointer; text-decoration: none; }
+.a-wa { background: var(--wa); color: #06281a; }
+.a-cond { background: #2b6cff; color: #fff; }
+.a-cal { background: var(--accent); color: var(--ink); }
+.a-cal.hecho { background: #1e3a24; color: var(--ok); }
+.a-sec { background: var(--card2); color: var(--fg); }
+.a-full { grid-column: 1 / -1; }
+.vacio { text-align: center; color: var(--muted); padding: 40px 0; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom,0px)); transform: translateX(-50%); background: var(--fg); color: var(--ink); padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: .9rem; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; max-width: 90vw; text-align: center; }
+.toast.show { opacity: 1; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ CONFIGURACIÓN DEL PANEL ═══════════ -->
+<script>
+const PANEL = {
+  // Enlace /exec de tu Apps Script (el mismo de la app)
+  sheets: "https://script.google.com/macros/s/AKfycbymUjePmUjDi9a6yBtTebLadl_fh3fR9Xi4XI4drONdTocegaQF0aVHF-la1fphIHtqUQ/exec",
+  // WhatsApp del conductor fijo (indicativo + número, sin + ni espacios). Vacío = ocultar botón.
+  conductor: "573246779520",
+  nombreConductor: "Conductor",
+};
+</script>
+
+<!-- Pantalla de clave -->
+<section class="login" id="login">
+  <img src="../logo.jpg" alt="">
+  <h1>Panel Don Ramón</h1>
+  <p>Ingresa tu clave para ver las solicitudes.</p>
+  <input id="clave" type="password" inputmode="text" placeholder="Clave" autocomplete="current-password">
+  <div class="msg" id="loginMsg"></div>
+  <button class="btn-main" id="entrar">Entrar</button>
+</section>
+
+<!-- Panel -->
+<div id="panel" hidden>
+  <header class="top"><div class="wrap">
+    <img src="../logo.jpg" alt="">
+    <b>Panel Don Ramón</b>
+    <button id="recargar">↻ Actualizar</button>
+    <button id="salir">Salir</button>
+  </div></header>
+  <main class="wrap">
+    <div class="stats" id="stats"></div>
+    <div class="filtros" id="filtros">
+      <button data-f="todas" aria-pressed="true">Todas</button>
+      <button data-f="hoy" aria-pressed="false">Hoy</button>
+      <button data-f="pendientes" aria-pressed="false">Por cotizar</button>
+      <button data-f="aceptadas" aria-pressed="false">Aceptadas</button>
+      <button data-f="agendadas" aria-pressed="false">Agendadas</button>
+    </div>
+    <div class="lista" id="lista"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let DATOS = [], FILTRO = "todas";
+
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2600); }
+
+// ---- JSONP (evita bloqueos de navegador al leer Apps Script) ----
+let jsonpN = 0;
+function jsonp(params) {
+  return new Promise((resolve, reject) => {
+    const cb = "cbp" + (++jsonpN);
+    const t = setTimeout(() => { limpiar(); reject(new Error("timeout")); }, 20000);
+    function limpiar() { delete window[cb]; sc.remove(); clearTimeout(t); }
+    window[cb] = (data) => { limpiar(); resolve(data); };
+    const q = Object.entries(params).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
+    const sc = document.createElement("script");
+    sc.src = PANEL.sheets + "?" + q + "&callback=" + cb;
+    sc.onerror = () => { limpiar(); reject(new Error("red")); };
+    document.body.appendChild(sc);
+  });
+}
+function clave() { try { return sessionStorage.getItem("panel-clave") || ""; } catch (_) { return _clave; } }
+let _clave = "";
+
+// ---- Login ----
+async function entrar() {
+  const c = $("clave").value.trim();
+  if (!c) return;
+  $("loginMsg").textContent = "Verificando…";
+  try {
+    const r = await jsonp({ api: "listar", clave: c });
+    if (r.error === "clave") { $("loginMsg").textContent = "Clave incorrecta."; return; }
+    if (!r.ok) { $("loginMsg").textContent = "No se pudo conectar."; return; }
+    _clave = c; try { sessionStorage.setItem("panel-clave", c); } catch (_) {}
+    DATOS = r.filas || [];
+    $("login").hidden = true; $("panel").hidden = false;
+    render();
+  } catch (e) { $("loginMsg").textContent = "No se pudo conectar. Revisa tu internet."; }
+}
+$("entrar").addEventListener("click", entrar);
+$("clave").addEventListener("keydown", (e) => { if (e.key === "Enter") entrar(); });
+
+async function recargar() {
+  toast("Actualizando…");
+  try { const r = await jsonp({ api: "listar", clave: clave() }); if (r.ok) { DATOS = r.filas || []; render(); toast("Listo"); } }
+  catch (e) { toast("No se pudo actualizar"); }
+}
+$("recargar").addEventListener("click", recargar);
+$("salir").addEventListener("click", () => { try { sessionStorage.removeItem("panel-clave"); } catch (_) {} location.reload(); });
+
+$("filtros").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  FILTRO = b.dataset.f;
+  [...$("filtros").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+});
+
+// ---- Utilidades ----
+const hoyISO = () => new Date().toISOString().slice(0, 10);
+const num = (n) => (Number(n) || 0).toLocaleString("es-CO");
+function waNum(cel) { let n = String(cel || "").replace(/\D/g, ""); if (n.length === 10) n = "57" + n; return n; }
+function lugar(d, p) { return [d[p + "_barrio"], d[p + "_municipio"]].filter(Boolean).join(", ") || "según mapa"; }
+function agendado(d) { return String(d.notas || "").indexOf("✅ Agendado") === 0; }
+
+function mensajeCotizacion(d, precio) {
+  const nombre = String(d.nombre || "").split(" ")[0];
+  const L = [
+    "¡Hola" + (nombre ? " " + nombre : "") + "! 👋",
+    "Gracias por escribir a *" + (d._empresa || "Transportes Don Ramón") + "* 🚚💨", "",
+    "Esta es la cotización de su trasteo:", "",
+    "📅 *Fecha:* " + (d.ya_mismo === "Sí" ? "⚡ Ya mismo" : (d.fecha || "") + (d.hora ? " · " + d.hora : "")),
+    "📍 *Recogida:* " + lugar(d, "o"),
+  ];
+  if (d.parada === "Sí") L.push("🛑 *Parada:* " + lugar(d, "p"));
+  L.push("🏁 *Entrega:* " + lugar(d, "d"));
+  if (d.vehiculo || d.modalidad) L.push("🚚 *Servicio:* " + [d.vehiculo, d.modalidad].filter(Boolean).join(" · "));
+  L.push("", "💰 *Valor total: $" + num(precio) + "*", "", "¿Desea confirmar el servicio? Quedamos atentos. ✅");
+  return L.join("\n");
+}
+function mensajeConductor(d) {
+  const L = [
+    "🚚 *SERVICIO ASIGNADO* " + (d.codigo || ""), "",
+    "👤 Cliente: " + (d.nombre || "") + " · " + (d.celular || ""),
+    "📅 " + (d.ya_mismo === "Sí" ? "⚡ Ya mismo" : (d.fecha || "") + " " + (d.hora || "")), "",
+    "📍 Recogida: " + lugar(d, "o") + (d.o_direccion ? " – " + d.o_direccion : "") + (d.o_piso ? " (Piso " + d.o_piso + " · " + (d.o_tipo_acceso || "") + ")" : ""),
+  ];
+  if (d.parada === "Sí") L.push("🛑 Parada: " + lugar(d, "p") + (d.p_direccion ? " – " + d.p_direccion : ""));
+  L.push("🏁 Entrega: " + lugar(d, "d") + (d.d_direccion ? " – " + d.d_direccion : "") + (d.d_piso ? " (Piso " + d.d_piso + " · " + (d.d_tipo_acceso || "") + ")" : ""));
+  L.push("", "👥 " + (d.modalidad || ""), d.vehiculo ? "🚛 " + d.vehiculo : "");
+  const el = String(d.elementos || "").trim(); // resumen si existe
+  if (d.ruta) L.push("", "🧭 Ruta: " + d.ruta);
+  return L.filter((x) => x !== undefined).join("\n");
+}
+function wa(numero, texto) { return "https://api.whatsapp.com/send?" + (numero ? "phone=" + numero + "&" : "") + "text=" + encodeURIComponent(texto); }
+
+// ---- Acciones ----
+async function accion(params, okMsg) {
+  toast("Procesando…");
+  try { const r = await jsonp(Object.assign({ clave: clave() }, params)); if (r.ok) { toast(okMsg); return r; } toast(r.error || "Error"); }
+  catch (e) { toast("Sin conexión"); }
+}
+async function agendar(d, btn) {
+  const r = await accion({ action: "agendar", id: d.id }, "📅 Agendado en tu calendario");
+  if (r && r.ok) { d.notas = r.nota || "✅ Agendado"; btn.classList.add("hecho"); btn.textContent = "✅ Agendado"; }
+}
+
+// ---- Render ----
+function pasaFiltro(d) {
+  if (FILTRO === "hoy") return (d.fecha || "") === hoyISO() || d.ya_mismo === "Sí";
+  if (FILTRO === "pendientes") return !d.precio;
+  if (FILTRO === "aceptadas") return d.acepto === "Sí";
+  if (FILTRO === "agendadas") return agendado(d);
+  return true;
+}
+function render() {
+  // Totales
+  const hoy = DATOS.filter((d) => (d.fecha || "") === hoyISO() || d.ya_mismo === "Sí").length;
+  const acept = DATOS.filter((d) => d.acepto === "Sí");
+  const facturado = acept.reduce((t, d) => t + (Number(d.precio) || 0), 0);
+  $("stats").innerHTML =
+    `<div class="stat"><b>${DATOS.length}</b><span>Solicitudes</span></div>` +
+    `<div class="stat"><b>${hoy}</b><span>Para hoy</span></div>` +
+    `<div class="stat"><b>$${num(facturado)}</b><span>Aceptado</span></div>`;
+
+  const lista = DATOS.filter(pasaFiltro);
+  const box = $("lista");
+  if (!lista.length) { box.innerHTML = '<p class="vacio">No hay solicitudes en este filtro.</p>'; return; }
+  box.innerHTML = "";
+  lista.forEach((d) => {
+    const card = document.createElement("div");
+    card.className = "card" + (agendado(d) ? " agendado" : "");
+    const chips = [];
+    if (d.ya_mismo === "Sí") chips.push('<span class="chip ya">⚡ Ya mismo</span>');
+    if (d.acepto === "Sí") chips.push('<span class="chip ok">✅ Aceptó</span>');
+    if (d.km) chips.push(`<span class="chip">🧭 ${d.km} km</span>`);
+    if (d.modalidad) chips.push(`<span class="chip">👥 ${/2|dos/i.test(d.modalidad) ? "2 ayud." : "1 ayud."}</span>`);
+    const cel = waNum(d.celular);
+    card.innerHTML = `
+      <div class="c-top"><div class="cod">🔖 ${d.codigo || "—"}</div><div class="recibido">${d.recibido || ""}</div></div>
+      <div class="cliente">${esc(d.nombre || "Sin nombre")}</div>
+      <div class="linea">📍 <b>${esc(lugar(d, "o"))}</b> → <b>${esc(lugar(d, "d"))}</b></div>
+      <div class="chips">${chips.join("")}</div>
+      <div class="precio-row"><span>$</span><input type="text" inputmode="numeric" placeholder="Precio cotizado" value="${d.precio ? num(d.precio) : ""}"></div>
+      <div class="acciones"></div>`;
+    const precioInput = card.querySelector(".precio-row input");
+    precioInput.addEventListener("input", () => { precioInput.value = precioInput.value.replace(/\D/g, "") ? num(precioInput.value.replace(/\D/g, "")) : ""; });
+    const valor = () => Number(precioInput.value.replace(/\D/g, "")) || 0;
+    const acc = card.querySelector(".acciones");
+
+    const btnCot = crearA("a-wa", "💬 Cotizar", "#");
+    btnCot.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (!valor()) { toast("Escribe el precio primero"); precioInput.focus(); return; }
+      accion({ action: "precio", id: d.id, valor: valor() }, "Precio guardado");
+      d.precio = valor();
+      window.open(wa(cel, mensajeCotizacion(d, valor())), "_blank");
+    });
+    acc.appendChild(btnCot);
+
+    if (PANEL.conductor) {
+      const btnCond = crearA("a-cond", "🚚 Conductor", wa(PANEL.conductor, mensajeConductor(d)));
+      btnCond.target = "_blank"; acc.appendChild(btnCond);
+    }
+
+    const btnCal = document.createElement("button");
+    btnCal.className = "a-cal" + (agendado(d) ? " hecho" : "");
+    btnCal.textContent = agendado(d) ? "✅ Agendado" : "📅 Agendar";
+    btnCal.addEventListener("click", () => { if (!agendado(d)) agendar(d, btnCal); });
+    acc.appendChild(btnCal);
+
+    const btnRuta = crearA("a-sec", "🧭 Ruta", d.ruta || "#");
+    if (d.ruta) btnRuta.target = "_blank"; else btnRuta.addEventListener("click", (e) => { e.preventDefault(); toast("Sin ruta"); });
+    acc.appendChild(btnRuta);
+
+    const btnLlamar = crearA("a-sec a-full", "📞 Llamar al cliente", "tel:" + cel);
+    acc.appendChild(btnLlamar);
+
+    box.appendChild(card);
+  });
+}
+function crearA(cls, txt, href) { const a = document.createElement("a"); a.className = cls; a.textContent = txt; a.href = href; a.rel = "noopener"; return a; }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+// Autologin si hay clave guardada en la sesión
+(function () { const c = clave(); if (c) { $("clave").value = c; entrar(); } $("clave").focus(); })();
+</script>
+</body>
+</html>
