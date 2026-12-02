@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>Transportes Don Ramón</title>
-<meta name="build" content="1796172207">
+<meta name="build" content="1796172844">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1796172207";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1796172844";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="description" content="Cotiza tu trasteo con Transportes Don Ramón: llena tus datos y envíalos por WhatsApp.">
 <meta property="og:title" content="Transportes Don Ramón · Cotiza tu trasteo">
@@ -996,8 +996,9 @@ function codigoServicio() {
   const ddMM = fParts.length === 3 ? fParts[2] + fParts[1] : "----";
   const HHmm = hora || "--:--";   // la hora conserva los dos puntos (ej. 14:30)
   const modo = (picked("modo")[0] || "").toLowerCase();
-  const nMod = /2|dos/.test(modo) ? "2" : (/1|un ayudante|\+ *1/.test(modo) ? "1" : "3");
-  return `${ddMM}${HHmm}${inicialLugar("o")}${inicialLugar("d")}${nMod}`;
+  const nMod = /2|dos/.test(modo) ? "2" : "1";
+  const emoji = nMod === "2" ? "👷👷" : "👷";
+  return `${ddMM}-${HHmm}-${inicialLugar("o")}${inicialLugar("d")}${nMod}${emoji}`;
 }
 
 function buildMessage() {
