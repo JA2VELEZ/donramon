@@ -149,7 +149,7 @@ function jsonp(params) {
     document.body.appendChild(sc);
   });
 }
-function clave() { try { return sessionStorage.getItem("panel-clave") || ""; } catch (_) { return _clave; } }
+function clave() { try { return localStorage.getItem("panel-clave") || ""; } catch (_) { return _clave; } }
 let _clave = "";
 
 // ---- Login ----
@@ -161,11 +161,11 @@ async function entrar() {
     const r = await jsonp({ api: "listar", clave: c });
     if (r.error === "clave") { $("loginMsg").textContent = "Clave incorrecta."; return; }
     if (!r.ok) { $("loginMsg").textContent = "No se pudo conectar."; return; }
-    _clave = c; try { sessionStorage.setItem("panel-clave", c); } catch (_) {}
+    _clave = c; try { localStorage.setItem("panel-clave", c); } catch (_) {}
     DATOS = r.filas || [];
     $("login").hidden = true; $("panel").hidden = false;
     render();
-  } catch (e) { $("loginMsg").textContent = "No se pudo conectar. Revisa tu internet."; }
+  } catch (e) { $("loginMsg").textContent = "No se pudo conectar. Verifica que ya actualizaste y publicaste el código de la hoja."; }
 }
 $("entrar").addEventListener("click", entrar);
 $("clave").addEventListener("keydown", (e) => { if (e.key === "Enter") entrar(); });
@@ -176,7 +176,7 @@ async function recargar() {
   catch (e) { toast("No se pudo actualizar"); }
 }
 $("recargar").addEventListener("click", recargar);
-$("salir").addEventListener("click", () => { try { sessionStorage.removeItem("panel-clave"); } catch (_) {} location.reload(); });
+$("salir").addEventListener("click", () => { try { localStorage.removeItem("panel-clave"); } catch (_) {} location.reload(); });
 
 $("filtros").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
