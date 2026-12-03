@@ -312,8 +312,17 @@ function render() {
     acc.appendChild(btnCot);
 
     if (PANEL.conductor) {
-      const btnCond = crearA("a-cond", "🚚 Conductor", wa(PANEL.conductor, mensajeConductor(d)));
-      btnCond.target = "_blank"; acc.appendChild(btnCond);
+      const btnCond = crearA("a-cond", "✅ Enviar al conductor", wa(PANEL.conductor, mensajeConductor(d)));
+      btnCond.target = "_blank"; btnCond.classList.add("a-full");
+      btnCond.addEventListener("click", () => {
+        if (d.acepto !== "Sí") {
+          accion({ action: "acepto", id: d.id, valor: "Sí" }, "Cliente aceptó · enviado al conductor");
+          d.acepto = "Sí";
+          const chips = card.querySelector(".chips");
+          if (chips && !chips.querySelector(".ok")) { const c = document.createElement("span"); c.className = "chip ok"; c.textContent = "✅ Aceptó"; chips.prepend(c); }
+        }
+      });
+      acc.appendChild(btnCond);
     }
 
     const btnCal = document.createElement("button");
