@@ -56,6 +56,9 @@ img { max-width: 100%; }
 .c-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .cod { font-weight: 800; font-size: .95rem; letter-spacing: .02em; }
 .recibido { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.btn-del { background: transparent; border: 0; font-size: 1.1rem; cursor: pointer; padding: 2px 4px; opacity: .7; }
+.btn-del:hover { opacity: 1; }
+.btn-del:focus-visible { outline: 2px solid var(--danger); border-radius: 6px; }
 .cliente { font-size: 1.15rem; font-weight: 800; }
 .linea { font-size: .92rem; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .linea b { color: var(--fg); font-weight: 700; }
@@ -329,7 +332,7 @@ function render() {
     if (d.modalidad) chips.push(`<span class="chip">👥 ${/2|dos/i.test(d.modalidad) ? "2 ayud." : "1 ayud."}</span>`);
     const cel = waNum(d.celular);
     card.innerHTML = `
-      <div class="c-top"><div class="cod">🔖 ${d.codigo || "—"}</div><div class="recibido">${d.recibido || ""}</div></div>
+      <div class="c-top"><div class="cod">🔖 ${d.codigo || "—"}</div><div style="display:flex;align-items:center;gap:8px"><span class="recibido">${d.recibido || ""}</span><button type="button" class="btn-del" aria-label="Eliminar">🗑️</button></div></div>
       <div class="cliente">${esc(d.nombre || "Sin nombre")}</div>
       <div class="linea">📍 <b>${esc(lugar(d, "o"))}</b> → <b>${esc(lugar(d, "d"))}</b></div>
       <div class="chips">${chips.join("")}</div>
@@ -376,6 +379,12 @@ function render() {
 
     const btnLlamar = crearA("a-sec a-full", "📞 Llamar al cliente", "tel:" + cel);
     acc.appendChild(btnLlamar);
+
+    card.querySelector(".btn-del").addEventListener("click", async () => {
+      if (!confirm("¿Eliminar esta solicitud de " + (d.nombre || "") + "? No se puede deshacer.")) return;
+      const r = await accion({ action: "eliminar", id: d.id }, "Solicitud eliminada");
+      if (r && r.ok) { DATOS = DATOS.filter((x) => x.id !== d.id); render(); }
+    });
 
     box.appendChild(card);
   });
