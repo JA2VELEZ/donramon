@@ -99,6 +99,15 @@ dialog#modalAgregar::backdrop { background: rgba(0,0,0,.7); }
 #maTexto { width: 100%; min-height: 220px; background: var(--card2); border: 2px solid var(--line); color: var(--fg); font: inherit; font-size: .9rem; border-radius: 14px; padding: 12px; resize: vertical; }
 #maTexto:focus { outline: none; border-color: var(--accent); }
 .ma-msg { color: var(--danger); font-weight: 700; font-size: .9rem; min-height: 1.1em; }
+#modalEditar { border: 0; padding: 0; background: transparent; max-width: 100vw; }
+#modalEditar::backdrop { background: rgba(0,0,0,.7); }
+#modalEditar .ma-box { max-height: calc(100dvh - 24px); overflow-y: auto; }
+.ed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ed-grid label, .ed-full { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--muted); font-weight: 700; }
+.ed-full { grid-column: 1 / -1; }
+.ed-grid input, .ed-grid select, #modalEditar textarea { background: var(--card2); border: 2px solid var(--line); color: var(--fg); font: inherit; font-size: 1rem; padding: 9px 11px; border-radius: 10px; }
+.ed-grid input:focus, .ed-grid select:focus, #modalEditar textarea:focus { outline: none; border-color: var(--accent); }
+.ed-sub { font-weight: 800; font-size: .92rem; margin-top: 2px; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -159,6 +168,37 @@ const PANEL = {
     <textarea id="maTexto" placeholder="Pega el mensaje del cliente…"></textarea>
     <div class="ma-msg" id="maMsg"></div>
     <button class="btn-main" id="maGuardar">Guardar en mi hoja</button>
+  </div>
+</dialog>
+
+<dialog id="modalEditar">
+  <div class="ma-box">
+    <div class="ma-head"><b>✏️ Editar servicio</b><button type="button" id="edCerrar" aria-label="Cerrar">×</button></div>
+    <div class="ed-grid">
+      <label>Nombre<input id="edNombre"></label>
+      <label>Celular<input id="edCelular" inputmode="numeric"></label>
+      <label>Fecha<input id="edFecha" type="date"></label>
+      <label>Hora<input id="edHora" type="time"></label>
+    </div>
+    <div class="ed-sub">📍 Recogida</div>
+    <div class="ed-grid">
+      <label>Municipio<input id="edOMun"></label>
+      <label>Barrio<input id="edOBar"></label>
+      <label class="ed-full">Dirección<input id="edODir"></label>
+    </div>
+    <div class="ed-sub">🏁 Entrega</div>
+    <div class="ed-grid">
+      <label>Municipio<input id="edDMun"></label>
+      <label>Barrio<input id="edDBar"></label>
+      <label class="ed-full">Dirección<input id="edDDir"></label>
+    </div>
+    <div class="ed-grid">
+      <label>Modalidad<select id="edModo"><option value="Transporte + 1 ayudante">1 ayudante</option><option value="Transporte + 2 ayudantes">2 ayudantes</option></select></label>
+      <label>Precio<input id="edPrecio" inputmode="numeric"></label>
+    </div>
+    <label class="ed-full">Elementos<textarea id="edElementos" rows="3"></textarea></label>
+    <div class="ma-msg" id="edMsg"></div>
+    <button class="btn-main" id="edGuardar">Guardar cambios</button>
   </div>
 </dialog>
 
@@ -439,8 +479,12 @@ function crearCard(d) {
     if (d.ruta) btnRuta.target = "_blank"; else btnRuta.addEventListener("click", (e) => { e.preventDefault(); toast("Sin ruta"); });
     acc.appendChild(btnRuta);
 
-    const btnLlamar = crearA("a-sec a-full", "📞 Llamar al cliente", "tel:" + cel);
+    const btnLlamar = crearA("a-sec", "📞 Llamar", "tel:" + cel);
     acc.appendChild(btnLlamar);
+    const btnEdit = document.createElement("button");
+    btnEdit.className = "a-sec"; btnEdit.textContent = "✏️ Editar";
+    btnEdit.addEventListener("click", () => abrirEditar(d));
+    acc.appendChild(btnEdit);
 
     card.querySelector(".btn-del").addEventListener("click", async () => {
       if (!confirm("¿Eliminar esta solicitud de " + (d.nombre || "") + "? No se puede deshacer.")) return;
@@ -518,6 +562,43 @@ $("maGuardar").addEventListener("click", () => {
   const m = $("modalAgregar"); m.close ? m.close() : m.removeAttribute("open");
   toast("Servicio guardado. Actualizando…");
   setTimeout(recargar, 2500);
+});
+
+// ---- Editar servicio ----
+let edId = null;
+function abrirEditar(d) {
+  edId = d.id;
+  $("edNombre").value = d.nombre || ""; $("edCelular").value = d.celular || "";
+  $("edFecha").value = /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha||"")) ? String(d.fecha).slice(0,10) : "";
+  $("edHora").value = /^\d{1,2}:\d{2}/.test(String(d.hora||"")) ? String(d.hora).slice(0,5) : "";
+  $("edOMun").value = d.o_municipio || ""; $("edOBar").value = d.o_barrio || ""; $("edODir").value = d.o_direccion || "";
+  $("edDMun").value = d.d_municipio || ""; $("edDBar").value = d.d_barrio || ""; $("edDDir").value = d.d_direccion || "";
+  $("edModo").value = /2|dos/i.test(d.modalidad||"") ? "Transporte + 2 ayudantes" : "Transporte + 1 ayudante";
+  $("edPrecio").value = d.precio ? num(d.precio) : "";
+  $("edElementos").value = d.elementos || "";
+  $("edMsg").textContent = "";
+  const m = $("modalEditar"); m.showModal ? m.showModal() : m.setAttribute("open","");
+}
+$("edCerrar").addEventListener("click", () => { const m = $("modalEditar"); m.close ? m.close() : m.removeAttribute("open"); });
+$("edPrecio").addEventListener("input", (e) => { const n = e.target.value.replace(/\D/g,""); e.target.value = n ? num(n) : ""; });
+$("edGuardar").addEventListener("click", async () => {
+  if (!edId) return;
+  const cambios = {
+    nombre: $("edNombre").value.trim(), celular: $("edCelular").value.replace(/\D/g,""),
+    fecha: $("edFecha").value, hora: $("edHora").value, ya_mismo: "No",
+    o_municipio: $("edOMun").value.trim(), o_barrio: $("edOBar").value.trim(), o_direccion: $("edODir").value.trim(),
+    d_municipio: $("edDMun").value.trim(), d_barrio: $("edDBar").value.trim(), d_direccion: $("edDDir").value.trim(),
+    modalidad: $("edModo").value, precio: Number($("edPrecio").value.replace(/\D/g,"")) || "",
+    elementos: $("edElementos").value.trim(),
+  };
+  $("edMsg").textContent = "Guardando…";
+  const r = await accion({ action: "editar", id: edId, datos: JSON.stringify(cambios) }, "Servicio actualizado");
+  if (r && r.ok) {
+    const d = DATOS.find((x) => x.id === edId);
+    if (d) { Object.assign(d, cambios); if (r.codigo) d.codigo = r.codigo; }
+    const m = $("modalEditar"); m.close ? m.close() : m.removeAttribute("open");
+    render();
+  } else { $("edMsg").textContent = (r && r.error) || "No se pudo guardar."; }
 });
 
 // Autologin si hay clave guardada en la sesión
