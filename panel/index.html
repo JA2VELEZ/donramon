@@ -192,13 +192,18 @@ function waNum(cel) { let n = String(cel || "").replace(/\D/g, ""); if (n.length
 function lugar(d, p) { return [d[p + "_barrio"], d[p + "_municipio"]].filter(Boolean).join(", ") || "según mapa"; }
 function agendado(d) { return String(d.notas || "").indexOf("✅ Agendado") === 0; }
 
+function fechaBonita(f) {
+  const m = String(f || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? m[3] + "/" + m[2] + "/" + m[1] : (f || "");
+}
 function mensajeCotizacion(d, precio) {
   const nombre = String(d.nombre || "").split(" ")[0];
   const L = [
     "¡Hola" + (nombre ? " " + nombre : "") + "! 👋",
-    "Gracias por escribir a *" + (d._empresa || "Transportes Don Ramón") + "* 🚚💨", "",
-    "Esta es la cotización de su trasteo:", "",
-    "📅 *Fecha:* " + (d.ya_mismo === "Sí" ? "⚡ Ya mismo" : (d.fecha || "") + (d.hora ? " · " + d.hora : "")),
+    "Gracias por escribir a *Transportes Don Ramón* 🚚💨", "",
+    "Esta es la cotización de su trasteo:",
+    d.codigo ? "🔖 *Código:* " + d.codigo : "", "",
+    "📅 *Fecha:* " + (d.ya_mismo === "Sí" ? "⚡ Ya mismo" : fechaBonita(d.fecha) + (d.hora ? " · " + d.hora : "")),
     "📍 *Recogida:* " + lugar(d, "o"),
   ];
   if (d.parada === "Sí") L.push("🛑 *Parada:* " + lugar(d, "p"));
@@ -211,7 +216,7 @@ function mensajeConductor(d) {
   const L = [
     "🚚 *SERVICIO ASIGNADO* " + (d.codigo || ""), "",
     "👤 Cliente: " + (d.nombre || "") + " · " + (d.celular || ""),
-    "📅 " + (d.ya_mismo === "Sí" ? "⚡ Ya mismo" : (d.fecha || "") + " " + (d.hora || "")), "",
+    "📅 " + (d.ya_mismo === "Sí" ? "⚡ Ya mismo" : fechaBonita(d.fecha) + " " + (d.hora || "")), "",
     "📍 Recogida: " + lugar(d, "o") + (d.o_direccion ? " – " + d.o_direccion : "") + (d.o_piso ? " (Piso " + d.o_piso + " · " + (d.o_tipo_acceso || "") + ")" : ""),
   ];
   if (d.parada === "Sí") L.push("🛑 Parada: " + lugar(d, "p") + (d.p_direccion ? " – " + d.p_direccion : ""));
