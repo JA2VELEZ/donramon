@@ -230,7 +230,7 @@ const PANEL = {
 <dialog id="modalAgregar">
   <div class="ma-box">
     <div class="ma-head"><b>➕ Agregar servicio</b><button type="button" id="maCerrar" aria-label="Cerrar">×</button></div>
-    <p class="ma-hint">Pega aquí el mensaje que te envió el cliente (el que genera el formulario) y toca Guardar.</p>
+    <p class="ma-hint">Pega el mensaje del cliente (el del formulario o una conversación normal). La app toma los datos que pueda y guarda todo el texto; luego puedes <b>✏️ Editar</b> para completar fecha, hora, barrio, etc.</p>
     <textarea id="maTexto" placeholder="Pega el mensaje del cliente…"></textarea>
     <div class="ma-msg" id="maMsg"></div>
     <button class="btn-main" id="maGuardar">Guardar en mi hoja</button>
@@ -357,7 +357,7 @@ $("stats").addEventListener("click", (e) => {
 const hoyISO = () => new Date().toISOString().slice(0, 10);
 const num = (n) => (Number(n) || 0).toLocaleString("es-CO");
 function waNum(cel) { let n = String(cel || "").replace(/\D/g, ""); if (n.length === 10) n = "57" + n; return n; }
-function lugar(d, p) { return [d[p + "_barrio"], d[p + "_municipio"]].filter(Boolean).join(", ") || "según mapa"; }
+function lugar(d, p) { return [d[p + "_barrio"], d[p + "_municipio"]].filter(Boolean).join(", ") || d[p + "_direccion"] || "según mapa"; }
 function agendado(d) { return String(d.notas || "").indexOf("✅ Agendado") === 0; }
 function archivada(d) { return String(d.archivado || "").trim() === "Sí"; }
 // Análisis de agenda: cada servicio dura ~3 horas
@@ -843,7 +843,66 @@ function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").
 
 // ---- Agregar servicio manual (pegar el mensaje del cliente) ----
 const MESES = { enero:1, febrero:2, marzo:3, abril:4, mayo:5, junio:6, julio:7, agosto:8, septiembre:9, octubre:10, noviembre:11, diciembre:12 };
+// Municipios que la app intenta reconocer en texto libre
+const MUNIS = ["Medellín", "Medellin", "Bello", "Itagüí", "Itagui", "Envigado", "Sabaneta", "La Estrella", "Caldas", "Copacabana", "Girardota", "Barbosa", "Rionegro", "Marinilla", "Guarne", "El Santuario", "Apartadó", "Carepa"];
+function limpiarNombre(s) { return String(s).replace(/[0-9_|/\\<>@#*]+/g, "").replace(/[^\p{L}\s.'-]/gu, "").replace(/\s+/g, " ").trim(); }
+function recortarLugar(s) {
+  s = String(s || "").split(/[.\n]/)[0]; // hasta el primer punto o salto de línea
+  s = s.replace(/\b(hoy|ma[nñ]ana|pasado\s+ma[nñ]ana|en la (ma[nñ]ana|tarde|noche)|por la (ma[nñ]ana|tarde|noche)|a las\b.*)\b.*/i, "");
+  s = s.replace(/\bmi\s+cel.*$/i, "").replace(/\b\d{7,}\b.*/, "");
+  return s.replace(/^[\s\-–,.:]+|[\s\-–,.:]+$/g, "").trim();
+}
+function asignarLugar(d, p, texto) {
+  texto = recortarLugar(texto);
+  if (!texto) return;
+  let muni = "";
+  MUNIS.forEach((m) => { if (new RegExp("\\b" + m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(texto)) muni = m; });
+  if (muni) {
+    d[p + "_municipio"] = /medellin/i.test(muni) ? "Medellín" : /itagui/i.test(muni) ? "Itagüí" : muni;
+    const resto = texto.replace(new RegExp("\\b" + muni + "\\b", "i"), "").replace(/^[\s\-–,.:]+|[\s\-–,.:]+$/g, "").trim();
+    if (resto && !/\d/.test(resto) && resto.split(/\s+/).length <= 3) d[p + "_barrio"] = resto;
+  } else {
+    d[p + "_direccion"] = texto.slice(0, 80);
+  }
+}
+// Texto libre (una conversación, un audio transcrito, una nota): toma lo que pueda y guarda TODO
+function parseLibre(txt) {
+  const d = { id: "manual-" + Date.now().toString(36), ya_mismo: "No", parada: "No" };
+  const orig = String(txt || "").trim();
+  d.otros = orig.slice(0, 1900); // guarda el mensaje completo para no perder nada
+  const nombres = [], cuerpo = [];
+  orig.split(/\r?\n/).forEach((ln) => {
+    const m = ln.match(/^\s*\[[^\]]*\]\s*([^:]+?)\s*:\s*(.*)$/); // formato chat: [fecha, hora] Nombre: texto
+    if (m) { const nom = limpiarNombre(m[1]); if (nom && nom.length > 1) nombres.push(nom); if (m[2]) cuerpo.push(m[2]); }
+    else cuerpo.push(ln);
+  });
+  const cuerpoTxt = cuerpo.join("\n");
+  if (nombres.length) d.nombre = nombres[0];
+  const cel = (orig.match(/\b3\d{9}\b/) || orig.match(/\b\d{10}\b/) || [])[0]; if (cel) d.celular = cel;
+  // Origen / destino: escoge la mejor línea con "hasta/desde/→" (la que tenga contenido real tras "hasta")
+  let linDir = "", best = 0;
+  cuerpoTxt.split(/\r?\n/).filter((l) => /\bhasta\b|\bdesde\b|→|->/i.test(l)).forEach((l) => {
+    let after = "";
+    const mD = l.match(/desde\s+(.+?)\s+hasta\s+(.+)/i);
+    if (mD) after = mD[2];
+    else if (/→|->/.test(l)) after = l.split(/→|->/).slice(1).join(" ");
+    else after = l.split(/\bhasta\b/i).pop() || "";
+    const letras = (after.match(/\p{L}/gu) || []).length;
+    if (letras >= 3 && l.length > best) { best = l.length; linDir = l; }
+  });
+  if (linDir) {
+    let desde = "", hasta = "";
+    const mD = linDir.match(/desde\s+(.+?)\s+hasta\s+(.+)/i);
+    if (mD) { desde = mD[1]; hasta = mD[2]; }
+    else if (/→|->/.test(linDir)) { const pp = linDir.split(/→|->/); desde = pp[0]; hasta = pp.slice(1).join(" "); }
+    else { const pp = linDir.split(/\s*hasta\s*/i); hasta = pp.pop(); desde = pp.join(" "); }
+    asignarLugar(d, "o", desde); asignarLugar(d, "d", hasta);
+  }
+  return d;
+}
 function parseMensaje(txt) {
+  // Si NO es el mensaje del formulario, intenta leer el texto libre
+  if (!/SOLICITUD DE TRASTEO|Nombres y apellidos|Direcci[oó]n de (recogida|entrega)/i.test(txt)) return parseLibre(txt);
   const t = txt.replace(/\*/g, "");
   const get = (re) => { const m = t.match(re); return m ? m[1].trim() : ""; };
   const d = {};
@@ -897,7 +956,6 @@ $("maGuardar").addEventListener("click", () => {
   const txt = $("maTexto").value.trim();
   if (!txt) { $("maMsg").textContent = "Pega el mensaje del cliente."; return; }
   const d = parseMensaje(txt);
-  if (!d.nombre && !d.celular) { $("maMsg").textContent = "No reconocí los datos. Pega el mensaje completo del formulario."; return; }
   const body = JSON.stringify(d);
   try {
     if (navigator.sendBeacon) navigator.sendBeacon(PANEL.sheets, new Blob([body], { type: "text/plain;charset=utf-8" }));
