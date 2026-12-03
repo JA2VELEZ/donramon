@@ -40,10 +40,13 @@ img { max-width: 100%; }
 .btn-main { width: 100%; background: var(--accent); color: var(--ink); border: 0; border-radius: 14px; font: inherit; font-weight: 800; font-size: 1.1rem; padding: 15px; cursor: pointer; margin-top: 10px; }
 
 /* Resumen / filtros */
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-block: 14px; }
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding-block: 14px; }
 .stat { background: var(--card); border-radius: 14px; padding: 12px; text-align: center; }
 .stat b { display: block; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .stat span { font-size: .72rem; color: var(--muted); font-weight: 600; }
+.stat-btn { border: 0; font: inherit; cursor: pointer; color: var(--fg); }
+.stat-btn[aria-pressed="true"] { background: var(--accent); }
+.stat-btn[aria-pressed="true"] b, .stat-btn[aria-pressed="true"] span { color: var(--ink); }
 .vista { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 10px; }
 .vista button { background: var(--card); color: var(--fg); border: 0; border-radius: 12px; font: inherit; font-weight: 700; font-size: .92rem; padding: 11px; cursor: pointer; }
 .vista button[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
@@ -117,9 +120,20 @@ dialog#modalAgregar::backdrop { background: rgba(0,0,0,.7); }
 .cq-row b { color: var(--fg); font-weight: 800; font-variant-numeric: tabular-nums; }
 .cq-row.neto { border-top: 1px solid var(--line); padding-top: 8px; }
 .cq-row.neto b, .cq-row.gan b { color: var(--accent); font-size: 1.1rem; }
-.cq-gin { color: var(--fg); font-weight: 800; }
-.cq-gastos { width: 120px; background: var(--card); border: 2px solid var(--line); color: var(--fg); font: inherit; font-weight: 800; text-align: right; padding: 7px 10px; border-radius: 10px; }
-.cq-gastos:focus { outline: none; border-color: var(--accent); }
+.cq-gtoggle { display: flex; align-items: center; gap: 8px; width: 100%; background: var(--card); border: 0; color: var(--fg); font: inherit; font-weight: 700; font-size: .92rem; padding: 11px 12px; border-radius: 12px; cursor: pointer; text-align: left; }
+.cq-gtoggle .cq-gcar { color: var(--accent); font-size: .8rem; width: 14px; }
+.cq-gtoggle b { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cq-gdet { display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 0; }
+.cq-glist { display: flex; flex-direction: column; gap: 8px; }
+.cq-gasto { display: flex; align-items: center; gap: 6px; }
+.cq-g-con { flex: 1; min-width: 0; background: var(--card); border: 2px solid var(--line); color: var(--fg); font: inherit; font-size: .9rem; padding: 8px 10px; border-radius: 10px; }
+.cq-g-cur { color: var(--muted); font-weight: 800; }
+.cq-g-mon { width: 96px; background: var(--card); border: 2px solid var(--line); color: var(--fg); font: inherit; font-weight: 800; text-align: right; padding: 8px 10px; border-radius: 10px; }
+.cq-g-con:focus, .cq-g-mon:focus { outline: none; border-color: var(--accent); }
+.cq-g-del { background: transparent; border: 0; color: var(--danger); font-size: 1.3rem; line-height: 1; padding: 4px 6px; cursor: pointer; flex: none; }
+.cq-gadd { align-self: flex-start; background: var(--card); border: 1px dashed var(--line); color: var(--fg); font: inherit; font-weight: 700; font-size: .85rem; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+.cq-gresumen { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.cq-gresumen:not(:empty) { padding: 0 2px; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -285,6 +299,15 @@ $("vista").addEventListener("click", (e) => {
   $("filtros").style.display = VISTA === "agenda" ? "none" : "flex";
   render();
 });
+// Tocar la casilla "Para hoy" abre la lista con los servicios de hoy
+$("stats").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-go]"); if (!b) return;
+  VISTA = "lista"; FILTRO = b.dataset.go;
+  [...$("vista").children].forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === "lista")));
+  [...$("filtros").children].forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.f === FILTRO)));
+  $("filtros").style.display = "flex";
+  render();
+});
 
 // ---- Utilidades ----
 const hoyISO = () => new Date().toISOString().slice(0, 10);
@@ -404,12 +427,9 @@ function pasaFiltro(d) {
 function render() {
   // Totales
   const hoy = DATOS.filter((d) => (d.fecha || "") === hoyISO() || d.ya_mismo === "Sí").length;
-  const acept = DATOS.filter((d) => d.acepto === "Sí");
-  const facturado = acept.reduce((t, d) => t + (Number(d.precio) || 0), 0);
   $("stats").innerHTML =
     `<div class="stat"><b>${DATOS.length}</b><span>Solicitudes</span></div>` +
-    `<div class="stat"><b>${hoy}</b><span>Para hoy</span></div>` +
-    `<div class="stat"><b>$${num(facturado)}</b><span>Aceptado</span></div>`;
+    `<button type="button" class="stat stat-btn" data-go="hoy"><b>${hoy}</b><span>Para hoy ›</span></button>`;
 
   const box = $("lista"); box.innerHTML = "";
   if (VISTA === "agenda") return renderAgenda(box);
@@ -460,25 +480,59 @@ function crearCuadre(fecha) {
     <div class="cq-tit">🧮 Cuadre del día <small>marca con ☑️ los servicios de este día</small></div>
     <div class="cq-row"><span>Servicios marcados</span><b class="cq-n">0</b></div>
     <div class="cq-row"><span>Total servicios</span><b class="cq-serv">$0</b></div>
-    <div class="cq-row"><span>Gastos del día</span><span class="cq-gin">$ <input class="cq-gastos" type="text" inputmode="numeric" placeholder="0"></span></div>
+    <button type="button" class="cq-gtoggle"><span class="cq-gcar">▸</span> <span>Gastos del día</span> <b class="cq-gtot">$0</b></button>
+    <div class="cq-gdet" hidden>
+      <div class="cq-glist"></div>
+      <button type="button" class="cq-gadd">➕ Agregar gasto</button>
+    </div>
+    <div class="cq-gresumen"></div>
     <div class="cq-row neto"><span>Queda (servicios − gastos)</span><b class="cq-neto">$0</b></div>
     <div class="cq-row"><span>Pago conductor (30%)</span><b class="cq-cond">$0</b></div>
     <div class="cq-row gan"><span>Tu ganancia (70%)</span><b class="cq-gan">$0</b></div>`;
-  const g = box.querySelector(".cq-gastos");
-  g.addEventListener("input", () => { const n = g.value.replace(/\D/g, ""); g.value = n ? num(n) : ""; recalcCuadre(fecha); });
+  const det = box.querySelector(".cq-gdet");
+  const car = box.querySelector(".cq-gcar");
+  box.querySelector(".cq-gtoggle").addEventListener("click", () => {
+    const abrir = det.hidden; det.hidden = !abrir; car.textContent = abrir ? "▾" : "▸";
+  });
+  box.querySelector(".cq-gadd").addEventListener("click", () => agregarGasto(box, true));
+  agregarGasto(box, false); // una fila inicial lista para escribir
   return box;
+}
+// Agrega una línea de gasto (concepto + valor) a la caja de cuadre
+function agregarGasto(box, enfocar) {
+  const fecha = box.dataset.fecha;
+  const row = document.createElement("div");
+  row.className = "cq-gasto";
+  row.innerHTML = `
+    <input class="cq-g-con" placeholder="Concepto (ej: diésel)">
+    <span class="cq-g-cur">$</span>
+    <input class="cq-g-mon" inputmode="numeric" placeholder="0">
+    <button type="button" class="cq-g-del" aria-label="Quitar gasto">×</button>`;
+  const mon = row.querySelector(".cq-g-mon");
+  mon.addEventListener("input", () => { const n = mon.value.replace(/\D/g, ""); mon.value = n ? num(n) : ""; recalcCuadre(fecha); });
+  row.querySelector(".cq-g-con").addEventListener("input", () => recalcCuadre(fecha));
+  row.querySelector(".cq-g-del").addEventListener("click", () => { row.remove(); recalcCuadre(fecha); });
+  box.querySelector(".cq-glist").appendChild(row);
+  if (enfocar) row.querySelector(".cq-g-con").focus();
 }
 function recalcCuadre(fecha) {
   const box = document.querySelector('.cuadre[data-fecha="' + fecha + '"]');
   if (!box) return;
   const sel = [...document.querySelectorAll('.sel')].filter((c) => c.dataset.fecha === fecha && c.checked);
   const serv = sel.reduce((t, c) => t + (Number(c.dataset.precio) || 0), 0);
-  const gastos = Number((box.querySelector(".cq-gastos").value || "").replace(/\D/g, "")) || 0;
+  // Suma de los gastos y su detalle (concepto + valor)
+  let gastos = 0; const partes = [];
+  box.querySelectorAll(".cq-gasto").forEach((r) => {
+    const m = Number((r.querySelector(".cq-g-mon").value || "").replace(/\D/g, "")) || 0;
+    if (m > 0) { gastos += m; const con = r.querySelector(".cq-g-con").value.trim(); partes.push((con || "Gasto") + " $" + num(m)); }
+  });
   const neto = serv - gastos;
   const cond = Math.round(neto * 0.30);
   const gan = neto - cond;
   box.querySelector(".cq-n").textContent = sel.length;
   box.querySelector(".cq-serv").textContent = "$" + num(serv);
+  box.querySelector(".cq-gtot").textContent = "$" + num(gastos);
+  box.querySelector(".cq-gresumen").textContent = partes.join(" · ");
   box.querySelector(".cq-neto").textContent = "$" + num(neto);
   box.querySelector(".cq-cond").textContent = "$" + num(cond);
   box.querySelector(".cq-gan").textContent = "$" + num(gan);
