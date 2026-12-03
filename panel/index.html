@@ -90,7 +90,7 @@ const PANEL = {
   // Enlace /exec de tu Apps Script (el mismo de la app)
   sheets: "https://script.google.com/macros/s/AKfycbymUjePmUjDi9a6yBtTebLadl_fh3fR9Xi4XI4drONdTocegaQF0aVHF-la1fphIHtqUQ/exec",
   // WhatsApp del conductor fijo (indicativo + número, sin + ni espacios). Vacío = ocultar botón.
-  conductor: "573246779520",
+  conductor: "573113906957",   // WhatsApp del conductor (311 390 6957)
   nombreConductor: "Conductor",
 };
 </script>
@@ -217,7 +217,8 @@ function mensajeConductor(d) {
   if (d.parada === "Sí") L.push("🛑 Parada: " + lugar(d, "p") + (d.p_direccion ? " – " + d.p_direccion : ""));
   L.push("🏁 Entrega: " + lugar(d, "d") + (d.d_direccion ? " – " + d.d_direccion : "") + (d.d_piso ? " (Piso " + d.d_piso + " · " + (d.d_tipo_acceso || "") + ")" : ""));
   L.push("", "👥 " + (d.modalidad || ""), d.vehiculo ? "🚛 " + d.vehiculo : "");
-  const el = String(d.elementos || "").trim(); // resumen si existe
+  if (d.elementos) L.push("📦 " + d.elementos);
+  if (d.precio) L.push("", "💵 *Valor acordado: $" + num(d.precio) + "*");
   if (d.ruta) L.push("", "🧭 Ruta: " + d.ruta);
   return L.filter((x) => x !== undefined).join("\n");
 }
