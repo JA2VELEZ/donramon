@@ -135,8 +135,13 @@ dialog#modalAgregar::backdrop { background: rgba(0,0,0,.7); }
 .cq-gresumen { color: var(--muted); font-size: .8rem; font-weight: 600; }
 .cq-gresumen:not(:empty) { padding: 0 2px; }
 .cq-acc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
-.cq-guardar { background: var(--accent); color: var(--ink); border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .9rem; padding: 12px 6px; cursor: pointer; }
-.cq-compartir { background: var(--wa); color: #06281a; border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .9rem; padding: 12px 6px; cursor: pointer; }
+.cq-guardar { background: var(--accent); color: var(--ink); border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .85rem; padding: 12px 6px; cursor: pointer; }
+.cq-guardar[data-libro="general"] { background: var(--card2); color: var(--fg); border: 2px solid var(--accent); }
+.cq-compartir { width: 100%; margin-top: 8px; background: var(--wa); color: #06281a; border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .9rem; padding: 12px 6px; cursor: pointer; }
+/* Selector de libro en Finanzas */
+.fin-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.fin-sel button { background: var(--card); color: var(--fg); border: 0; border-radius: 12px; font: inherit; font-weight: 700; font-size: .9rem; padding: 12px 6px; cursor: pointer; }
+.fin-sel button[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
 /* Vista Finanzas */
 .fin-tot { background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--accent); border-radius: 18px; padding: 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
 .fin-tt { font-weight: 800; font-size: 1.05rem; margin-bottom: 4px; }
@@ -268,7 +273,7 @@ const PANEL = {
 <script>
 const $ = (id) => document.getElementById(id);
 let DATOS = [], FILTRO = "todas", VISTA = "lista", ADMIN = false;
-let FIN = null, FIN_CARGANDO = false; // cierres de finanzas (se cargan desde la hoja)
+let FIN = null, FIN_CARGANDO = false, FIN_LIBRO = "mias"; // cierres de finanzas (se cargan desde la hoja)
 // Muestra u oculta los controles de administrador (editar, eliminar, agregar) según el rol.
 function aplicarRol() {
   $("agregar").hidden = !ADMIN;
@@ -534,9 +539,10 @@ function crearCuadre(fecha) {
     <div class="cq-row neto"><span>Queda (servicios − gastos)</span><b class="cq-neto">$0</b></div>
     <div class="cq-row"><span>Pago conductor (30%)</span><b class="cq-cond">$0</b></div>
     <div class="cq-row gan"><span>Tu ganancia (70%)</span><b class="cq-gan">$0</b></div>
-    <div class="cq-acc"><button type="button" class="cq-guardar">💾 Guardar en Finanzas</button><button type="button" class="cq-compartir">📤 Compartir</button></div>`;
+    <div class="cq-acc"><button type="button" class="cq-guardar" data-libro="mias">💾 Mis finanzas</button><button type="button" class="cq-guardar" data-libro="general">💾 Finanzas general</button></div>
+    <button type="button" class="cq-compartir">📤 Compartir cuadre</button>`;
   box.querySelector(".cq-compartir").addEventListener("click", () => compartirCuadre(fecha));
-  box.querySelector(".cq-guardar").addEventListener("click", () => guardarEnFinanzas(fecha));
+  box.querySelectorAll(".cq-guardar").forEach((b) => b.addEventListener("click", () => guardarEnFinanzas(fecha, b.dataset.libro)));
   const det = box.querySelector(".cq-gdet");
   const car = box.querySelector(".cq-gcar");
   box.querySelector(".cq-gtoggle").addEventListener("click", () => {
@@ -616,12 +622,13 @@ function compartirCuadre(fecha) {
 // Convierte "$-50.000" → -50000 (conserva el signo)
 function soloNum(s) { const n = String(s).replace(/[^\d-]/g, ""); return Number(n) || 0; }
 // Guarda el cierre del día (lo que está en el cuadre) en la pestaña Finanzas de la hoja
-async function guardarEnFinanzas(fecha) {
+async function guardarEnFinanzas(fecha, libro) {
+  libro = (libro === "mias") ? "mias" : "general";
   const box = document.querySelector('.cuadre[data-fecha="' + fecha + '"]'); if (!box) return;
   recalcCuadre(fecha);
   if (box.querySelector(".cq-n").textContent === "0") { toast("Marca primero los servicios del día ☑️"); return; }
   const datos = {
-    fecha: fecha, dia: fechaLarga(fecha),
+    fecha: fecha, dia: fechaLarga(fecha), libro: libro,
     servicios: soloNum(box.querySelector(".cq-serv").textContent),
     gastos: soloNum(box.querySelector(".cq-gtot").textContent),
     detalle: box.querySelector(".cq-gresumen").textContent,
@@ -629,11 +636,11 @@ async function guardarEnFinanzas(fecha) {
     conductor: soloNum(box.querySelector(".cq-cond").textContent),
     propietario: soloNum(box.querySelector(".cq-gan").textContent),
   };
-  const r = await accion({ action: "fin-guardar", datos: JSON.stringify(datos) }, "💾 Guardado en Finanzas");
+  const r = await accion({ action: "fin-guardar", datos: JSON.stringify(datos) }, libro === "mias" ? "💾 Guardado en Mis finanzas" : "💾 Guardado en Finanzas general");
   if (r && r.ok) {
     if (FIN === null) FIN = [];
-    FIN = FIN.filter((x) => x.fecha !== fecha);
-    FIN.push({ fecha: fecha, dia: datos.dia, servicios: datos.servicios, gastos: datos.gastos, detalle: datos.detalle, neto: datos.neto, conductor: datos.conductor, propietario: datos.propietario });
+    FIN = FIN.filter((x) => !(x.fecha === fecha && (x.libro || "general") === libro));
+    FIN.push({ fecha: fecha, dia: datos.dia, libro: libro, servicios: datos.servicios, gastos: datos.gastos, detalle: datos.detalle, neto: datos.neto, conductor: datos.conductor, propietario: datos.propietario });
     FIN.sort((a, b) => b.fecha.localeCompare(a.fecha));
   }
 }
@@ -649,22 +656,30 @@ async function cargarFinanzas() {
 function renderFinanzas(box) {
   if (!ADMIN) { box.innerHTML = '<p class="vacio">Sección solo para el administrador.</p>'; return; }
   if (FIN === null) { if (!FIN_CARGANDO) cargarFinanzas(); box.innerHTML = '<p class="vacio">Cargando finanzas…</p>'; return; }
-  if (!FIN.length) {
-    box.innerHTML = '<p class="vacio">Aún no has guardado ningún cierre.<br><br>Ve a <b>📅 Agenda</b>, marca los servicios de un día, revisa el cuadre y toca <b>💾 Guardar en Finanzas</b>.</p>';
+  // Selector de libro (independientes): Mis finanzas / Finanzas general
+  const sel = `<div class="fin-sel">
+      <button type="button" data-libro="mias" aria-pressed="${FIN_LIBRO === "mias"}">🙋 Mis finanzas</button>
+      <button type="button" data-libro="general" aria-pressed="${FIN_LIBRO === "general"}">🏢 Finanzas general</button>
+    </div>`;
+  const filas = FIN.filter((d) => (d.libro || "general") === FIN_LIBRO);
+  const nombreLibro = FIN_LIBRO === "mias" ? "Mis finanzas" : "Finanzas general";
+  if (!filas.length) {
+    box.innerHTML = sel + '<p class="vacio">Aún no hay cierres en <b>' + nombreLibro + '</b>.<br><br>Ve a <b>📅 Agenda</b>, marca los servicios de un día, revisa el cuadre y toca <b>💾 ' + nombreLibro + '</b>.</p>';
+    cablearFinSel(box);
     return;
   }
-  const t = FIN.reduce((a, d) => ({ serv: a.serv + d.servicios, gas: a.gas + d.gastos, neto: a.neto + d.neto, cond: a.cond + d.conductor, prop: a.prop + d.propietario }), { serv: 0, gas: 0, neto: 0, cond: 0, prop: 0 });
-  let html = `<div class="fin-tot">
-      <div class="fin-tt">💼 Totales acumulados <small>${FIN.length} día${FIN.length > 1 ? "s" : ""}</small></div>
+  const t = filas.reduce((a, d) => ({ serv: a.serv + d.servicios, gas: a.gas + d.gastos, neto: a.neto + d.neto, cond: a.cond + d.conductor, prop: a.prop + d.propietario }), { serv: 0, gas: 0, neto: 0, cond: 0, prop: 0 });
+  let html = sel + `<div class="fin-tot">
+      <div class="fin-tt">💼 ${nombreLibro} <small>${filas.length} día${filas.length > 1 ? "s" : ""}</small></div>
       <div class="fin-r"><span>Servicios</span><b>$${num(t.serv)}</b></div>
       <div class="fin-r"><span>Gastos</span><b>−$${num(t.gas)}</b></div>
       <div class="fin-r neto"><span>Queda</span><b>$${num(t.neto)}</b></div>
       <div class="fin-r"><span>Conductor (30%)</span><b>$${num(t.cond)}</b></div>
       <div class="fin-r prop"><span>Tu ganancia (70%)</span><b>$${num(t.prop)}</b></div>
     </div>`;
-  FIN.forEach((d) => {
+  filas.forEach((d) => {
     html += `<div class="fin-card">
-      <div class="fin-f"><span>${esc(fechaLarga(d.fecha))}</span><button type="button" class="fin-del" data-fecha="${d.fecha}" aria-label="Quitar">🗑️</button></div>
+      <div class="fin-f"><span>${esc(fechaLarga(d.fecha))}</span><button type="button" class="fin-del" data-fecha="${d.fecha}" data-libro="${d.libro || "general"}" aria-label="Quitar">🗑️</button></div>
       <div class="fin-r"><span>Servicios</span><b>$${num(d.servicios)}</b></div>
       <div class="fin-r"><span>Gastos</span><b>−$${num(d.gastos)}</b></div>
       ${d.detalle ? `<div class="fin-det">🧾 ${esc(d.detalle)}</div>` : ""}
@@ -674,11 +689,15 @@ function renderFinanzas(box) {
     </div>`;
   });
   box.innerHTML = html;
+  cablearFinSel(box);
   box.querySelectorAll(".fin-del").forEach((btn) => btn.addEventListener("click", async () => {
     if (!confirm("¿Quitar el cierre del " + btn.dataset.fecha + "?\n(No borra los servicios, solo este registro de finanzas.)")) return;
-    const r = await accion({ action: "fin-eliminar", fecha: btn.dataset.fecha }, "Cierre eliminado");
-    if (r && r.ok) { FIN = FIN.filter((x) => x.fecha !== btn.dataset.fecha); render(); }
+    const r = await accion({ action: "fin-eliminar", fecha: btn.dataset.fecha, libro: btn.dataset.libro }, "Cierre eliminado");
+    if (r && r.ok) { FIN = FIN.filter((x) => !(x.fecha === btn.dataset.fecha && (x.libro || "general") === btn.dataset.libro)); render(); }
   }));
+}
+function cablearFinSel(box) {
+  box.querySelectorAll(".fin-sel button").forEach((b) => b.addEventListener("click", () => { FIN_LIBRO = b.dataset.libro; render(); }));
 }
 
 // Vista Análisis: patrones de días, horas, meses, municipios y modalidad (incluye archivadas)
