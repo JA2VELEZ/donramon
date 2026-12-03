@@ -88,7 +88,11 @@ img { max-width: 100%; }
 .a-cal { background: var(--accent); color: var(--ink); }
 .a-cal.hecho { background: #1e3a24; color: var(--ok); }
 .a-sec { background: var(--card2); color: var(--fg); }
+.a-env { background: #6b4bd6; color: #fff; }
 .a-full { grid-column: 1 / -1; }
+.chip.otro { background: #2a1f4d; color: #c9b8ff; }
+.aviso-otro { background: #241a3f; color: #c9b8ff; border-radius: 10px; padding: 8px 12px; font-size: .85rem; font-weight: 600; }
+.aviso-otro b { color: #fff; }
 .vacio { text-align: center; color: var(--muted); padding: 40px 0; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom,0px)); transform: translateX(-50%); background: var(--fg); color: var(--ink); padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: .9rem; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; max-width: 90vw; text-align: center; }
 .toast.show { opacity: 1; }
@@ -102,9 +106,16 @@ dialog#modalAgregar::backdrop { background: rgba(0,0,0,.7); }
 #maTexto { width: 100%; min-height: 220px; background: var(--card2); border: 2px solid var(--line); color: var(--fg); font: inherit; font-size: .9rem; border-radius: 14px; padding: 12px; resize: vertical; }
 #maTexto:focus { outline: none; border-color: var(--accent); }
 .ma-msg { color: var(--danger); font-weight: 700; font-size: .9rem; min-height: 1.1em; }
-#modalEditar { border: 0; padding: 0; background: transparent; max-width: 100vw; }
-#modalEditar::backdrop { background: rgba(0,0,0,.7); }
-#modalEditar .ma-box { max-height: calc(100dvh - 24px); overflow-y: auto; }
+#modalEditar, #modalEnviar { border: 0; padding: 0; background: transparent; max-width: 100vw; }
+#modalEditar::backdrop, #modalEnviar::backdrop { background: rgba(0,0,0,.7); }
+#modalEditar .ma-box, #modalEnviar .ma-box { max-height: calc(100dvh - 24px); overflow-y: auto; }
+#modalEnviar label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); font-weight: 700; }
+#modalEnviar input { background: var(--card2); border: 2px solid var(--line); color: var(--fg); font: inherit; font-size: 1rem; padding: 11px 12px; border-radius: 10px; }
+#modalEnviar input:focus { outline: none; border-color: var(--accent); }
+.en-cli { background: var(--card2); border-radius: 12px; padding: 10px 12px; font-size: .9rem; }
+.en-cli b { color: var(--fg); }
+.en-com { background: #1e3a24; color: var(--ok); border-radius: 12px; padding: 12px; font-weight: 800; text-align: center; font-size: 1.05rem; }
+.en-com small { display: block; color: var(--muted); font-weight: 600; font-size: .72rem; margin-top: 2px; }
 .ed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ed-grid label, .ed-full { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--muted); font-weight: 700; }
 .ed-full { grid-column: 1 / -1; }
@@ -268,6 +279,20 @@ const PANEL = {
   </div>
 </dialog>
 
+<dialog id="modalEnviar">
+  <div class="ma-box">
+    <div class="ma-head"><b>📨 Enviar a otro conductor</b><button type="button" id="enCerrar" aria-label="Cerrar">×</button></div>
+    <p class="ma-hint">Para servicios que no haces tú. Le envías el servicio a otro conductor y registras cuánto cobra, para saber tu comisión.</p>
+    <div class="en-cli" id="enCli"></div>
+    <label class="ed-full">WhatsApp del otro conductor<input id="enTel" inputmode="numeric" placeholder="Ej: 3001234567"></label>
+    <label class="ed-full">¿Cuánto cobra el otro conductor?<input id="enPrecio" inputmode="numeric" placeholder="$ 0"></label>
+    <div class="en-com" id="enCom"></div>
+    <div class="ma-msg" id="enMsg"></div>
+    <button class="btn-main" id="enEnviar">📨 Enviar servicio por WhatsApp</button>
+    <button class="a-sec" id="enSoloGuardar" style="border-radius:14px;padding:13px;font-weight:700;cursor:pointer;">💾 Solo guardar (no enviar aún)</button>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -360,6 +385,7 @@ function waNum(cel) { let n = String(cel || "").replace(/\D/g, ""); if (n.length
 function lugar(d, p) { return [d[p + "_barrio"], d[p + "_municipio"]].filter(Boolean).join(", ") || d[p + "_direccion"] || "según mapa"; }
 function agendado(d) { return String(d.notas || "").indexOf("✅ Agendado") === 0; }
 function archivada(d) { return String(d.archivado || "").trim() === "Sí"; }
+function externoDe(d) { return String(d.externo || "").trim() === "Sí"; }
 // Análisis de agenda: cada servicio dura ~3 horas
 const DURACION_MIN = 180;
 function minHora(h) { const m = String(h || "").match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null; }
@@ -449,6 +475,13 @@ function mensajeConductor(d) {
   return L.filter(function (x) { return x !== undefined; }).join("\n");
 }
 function wa(numero, texto) { return "https://api.whatsapp.com/send?" + (numero ? "phone=" + numero + "&" : "") + "text=" + encodeURIComponent(texto); }
+// Mensaje para OTRO conductor: igual que el del conductor pero SIN el precio del cliente (para no revelar tu comisión)
+function mensajeExterno(d, precioExt) {
+  const clon = Object.assign({}, d, { precio: "" });
+  let m = mensajeConductor(clon).replace("🚚 *SERVICIO ASIGNADO*", "🚚 *SERVICIO PARA TI*");
+  if (precioExt) m += "\n\n💵 *Valor acordado contigo: $" + num(precioExt) + "*";
+  return m;
+}
 
 // ---- Acciones ----
 async function accion(params, okMsg) {
@@ -762,12 +795,15 @@ function crearCard(d) {
     if (d.modalidad) chips.push(`<span class="chip">👥 ${/2|dos/i.test(d.modalidad) ? "2 ayud." : "1 ayud."}</span>`);
     const choques = cruces(d);
     if (choques.length) chips.push('<span class="chip alerta">⚠️ Cruce de horario</span>');
+    if (externoDe(d)) chips.push('<span class="chip otro">📨 A otro conductor</span>');
+    const comision = externoDe(d) && d.precio && d.externo_precio ? (Number(d.precio) - Number(d.externo_precio)) : null;
     const cel = waNum(d.celular);
     card.innerHTML = `
       <div class="c-top"><div class="cod">🔖 ${d.codigo || "—"}</div><div style="display:flex;align-items:center;gap:8px"><span class="recibido">${d.recibido || ""}</span>${ADMIN ? '<button type="button" class="btn-del" aria-label="Eliminar">🗑️</button>' : ""}</div></div>
       <div class="cliente">${esc(d.nombre || "Sin nombre")}</div>
       <div class="linea">📍 <b>${esc(lugar(d, "o"))}</b> → <b>${esc(lugar(d, "d"))}</b></div>
       <div class="chips">${chips.join("")}</div>
+      ${externoDe(d) ? `<div class="aviso-otro">📨 Enviado a otro conductor${d.externo_precio ? " · él cobra $" + num(d.externo_precio) : ""}${comision !== null ? ` · <b>tu comisión $${num(comision)}</b>` : ""}</div>` : ""}
       ${choques.length ? `<div class="aviso-cruce">⚠️ Choca con: ${choques.map((x) => esc((x.codigo || x.nombre || "otro")) + " (" + (x.hora || "") + ")").join(", ")}. Un servicio dura ~3 h.</div>` : ""}
       <div class="precio-row"><span>$</span><input type="text" inputmode="numeric" placeholder="Precio cotizado" value="${d.precio ? num(d.precio) : ""}"></div>
       <div class="acciones"></div>`;
@@ -785,6 +821,14 @@ function crearCard(d) {
       window.open(wa(cel, mensajeCotizacion(d, valor())), "_blank");
     });
     acc.appendChild(btnCot);
+
+    if (ADMIN) {
+      const btnEnv = document.createElement("button");
+      btnEnv.className = "a-env";
+      btnEnv.textContent = externoDe(d) ? "📨 A otro ✔" : "📨 Enviar a";
+      btnEnv.addEventListener("click", () => { if (valor() && !d.precio) d.precio = valor(); abrirEnviar(d); });
+      acc.appendChild(btnEnv);
+    }
 
     if (PANEL.conductor) {
       const btnCond = crearA("a-cond", "✅ Enviar al conductor", wa(PANEL.conductor, mensajeConductor(d)));
@@ -1001,6 +1045,52 @@ $("edGuardar").addEventListener("click", async () => {
     const m = $("modalEditar"); m.close ? m.close() : m.removeAttribute("open");
     render();
   } else { $("edMsg").textContent = (r && r.error) || "No se pudo guardar."; }
+});
+
+// ---- Enviar a otro conductor (comisión) ----
+let enD = null;
+function enComision() {
+  const ext = Number($("enPrecio").value.replace(/\D/g, "")) || 0;
+  const cli = Number(enD && enD.precio) || 0;
+  if (cli && ext) $("enCom").innerHTML = "🤝 Tu comisión: $" + num(cli - ext) + "<small>precio al cliente $" + num(cli) + " − otro conductor $" + num(ext) + "</small>";
+  else if (ext) $("enCom").innerHTML = "Otro conductor cobra: $" + num(ext) + "<small>pon el precio al cliente (botón Cotizar) para ver tu comisión</small>";
+  else $("enCom").innerHTML = "";
+}
+function abrirEnviar(d) {
+  enD = d;
+  $("enCli").innerHTML = "👤 <b>" + esc(d.nombre || "Sin nombre") + "</b><br>📍 " + esc(lugar(d, "o")) + " → " + esc(lugar(d, "d")) + (d.precio ? "<br>💰 Precio al cliente: <b>$" + num(d.precio) + "</b>" : "<br>⚠️ Aún sin precio al cliente");
+  let tel = d.externo_tel || "";
+  if (!tel) { try { tel = localStorage.getItem("otro-conductor-tel") || ""; } catch (_) {} }
+  $("enTel").value = tel;
+  $("enPrecio").value = d.externo_precio ? num(d.externo_precio) : "";
+  $("enMsg").textContent = ""; enComision();
+  const m = $("modalEnviar"); m.showModal ? m.showModal() : m.setAttribute("open", "");
+}
+$("enCerrar").addEventListener("click", () => { const m = $("modalEnviar"); m.close ? m.close() : m.removeAttribute("open"); });
+$("enPrecio").addEventListener("input", (e) => { const n = e.target.value.replace(/\D/g, ""); e.target.value = n ? num(n) : ""; enComision(); });
+async function guardarExterno() {
+  if (!enD) return null;
+  const tel = $("enTel").value.replace(/\D/g, "");
+  const precio = Number($("enPrecio").value.replace(/\D/g, "")) || 0;
+  if (!precio) { $("enMsg").textContent = "Escribe cuánto cobra el otro conductor."; return null; }
+  try { if (tel) localStorage.setItem("otro-conductor-tel", tel); } catch (_) {}
+  const r = await accion({ action: "externo", id: enD.id, tel: tel, precio: precio }, "📨 Guardado");
+  if (r && r.ok) { enD.externo = "Sí"; enD.externo_tel = tel; enD.externo_precio = precio; }
+  return r;
+}
+$("enEnviar").addEventListener("click", async () => {
+  const tel = $("enTel").value.replace(/\D/g, "");
+  if (!tel) { $("enMsg").textContent = "Escribe el WhatsApp del otro conductor."; return; }
+  const precio = Number($("enPrecio").value.replace(/\D/g, "")) || 0;
+  const r = await guardarExterno();
+  if (!r || !r.ok) return;
+  const m = $("modalEnviar"); m.close ? m.close() : m.removeAttribute("open");
+  window.open(wa(waNum(tel), mensajeExterno(enD, precio)), "_blank");
+  render();
+});
+$("enSoloGuardar").addEventListener("click", async () => {
+  const r = await guardarExterno();
+  if (r && r.ok) { const m = $("modalEnviar"); m.close ? m.close() : m.removeAttribute("open"); render(); }
 });
 
 // Autologin si hay clave guardada en la sesión
