@@ -44,6 +44,11 @@ img { max-width: 100%; }
 .stat { background: var(--card); border-radius: 14px; padding: 12px; text-align: center; }
 .stat b { display: block; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .stat span { font-size: .72rem; color: var(--muted); font-weight: 600; }
+.vista { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 10px; }
+.vista button { background: var(--card); color: var(--fg); border: 0; border-radius: 12px; font: inherit; font-weight: 700; font-size: .92rem; padding: 11px; cursor: pointer; }
+.vista button[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
+.dia-head { position: sticky; top: 56px; background: var(--bg); padding: 10px 2px 6px; font-weight: 800; font-size: 1.05rem; z-index: 5; text-transform: capitalize; }
+.dia-head small { color: var(--muted); font-weight: 700; font-size: .78rem; margin-left: 6px; text-transform: none; }
 .filtros { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
 .filtros::-webkit-scrollbar { display: none; }
 .filtros button { flex: none; background: var(--card); color: var(--fg); border: 0; border-radius: 999px; font: inherit; font-weight: 700; font-size: .9rem; padding: 9px 16px; cursor: pointer; }
@@ -129,6 +134,10 @@ const PANEL = {
   </div></header>
   <main class="wrap">
     <div class="stats" id="stats"></div>
+    <div class="vista" id="vista">
+      <button data-v="lista" aria-pressed="true">📋 Lista</button>
+      <button data-v="agenda" aria-pressed="false">📅 Agenda por día</button>
+    </div>
     <div class="filtros" id="filtros">
       <button data-f="todas" aria-pressed="true">Todas</button>
       <button data-f="hoy" aria-pressed="false">Hoy</button>
@@ -154,7 +163,7 @@ const PANEL = {
 
 <script>
 const $ = (id) => document.getElementById(id);
-let DATOS = [], FILTRO = "todas";
+let DATOS = [], FILTRO = "todas", VISTA = "lista";
 
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2600); }
 
@@ -206,6 +215,13 @@ $("filtros").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   FILTRO = b.dataset.f;
   [...$("filtros").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+});
+$("vista").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  VISTA = b.dataset.v;
+  [...$("vista").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  $("filtros").style.display = VISTA === "agenda" ? "none" : "flex";
   render();
 });
 
@@ -318,11 +334,33 @@ function render() {
     `<div class="stat"><b>${hoy}</b><span>Para hoy</span></div>` +
     `<div class="stat"><b>$${num(facturado)}</b><span>Aceptado</span></div>`;
 
+  const box = $("lista"); box.innerHTML = "";
+  if (VISTA === "agenda") return renderAgenda(box);
   const lista = DATOS.filter(pasaFiltro);
-  const box = $("lista");
   if (!lista.length) { box.innerHTML = '<p class="vacio">No hay solicitudes en este filtro.</p>'; return; }
-  box.innerHTML = "";
-  lista.forEach((d) => {
+  lista.forEach((d) => box.appendChild(crearCard(d)));
+}
+
+// Vista Agenda: servicios agrupados por día (fecha del trasteo), ordenados por fecha y hora
+function renderAgenda(box) {
+  const conFecha = DATOS.filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha || "")));
+  if (!conFecha.length) { box.innerHTML = '<p class="vacio">No hay servicios con fecha.</p>'; return; }
+  conFecha.sort((a, b) => (a.fecha + (a.hora || "")).localeCompare(b.fecha + (b.hora || "")));
+  let diaActual = "";
+  conFecha.forEach((d) => {
+    if (d.fecha !== diaActual) {
+      diaActual = d.fecha;
+      const h = document.createElement("div");
+      h.className = "dia-head";
+      const n = conFecha.filter((x) => x.fecha === d.fecha).length;
+      h.innerHTML = fechaLarga(d.fecha) + ` <small>${n} servicio${n > 1 ? "s" : ""}</small>`;
+      box.appendChild(h);
+    }
+    box.appendChild(crearCard(d));
+  });
+}
+
+function crearCard(d) {
     const card = document.createElement("div");
     card.className = "card" + (agendado(d) ? " agendado" : "");
     const chips = [];
@@ -386,8 +424,7 @@ function render() {
       if (r && r.ok) { DATOS = DATOS.filter((x) => x.id !== d.id); render(); }
     });
 
-    box.appendChild(card);
-  });
+    return card;
 }
 function crearA(cls, txt, href) { const a = document.createElement("a"); a.className = cls; a.textContent = txt; a.href = href; a.rel = "noopener"; return a; }
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
