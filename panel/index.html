@@ -108,6 +108,18 @@ dialog#modalAgregar::backdrop { background: rgba(0,0,0,.7); }
 .ed-grid input, .ed-grid select, #modalEditar textarea { background: var(--card2); border: 2px solid var(--line); color: var(--fg); font: inherit; font-size: 1rem; padding: 9px 11px; border-radius: 10px; }
 .ed-grid input:focus, .ed-grid select:focus, #modalEditar textarea:focus { outline: none; border-color: var(--accent); }
 .ed-sub { font-weight: 800; font-size: .92rem; margin-top: 2px; }
+/* Chulo de selección y caja de cuadre del día (agenda) */
+.sel { width: 22px; height: 22px; accent-color: var(--accent); margin: 2px 2px 0 0; flex: none; cursor: pointer; }
+.cuadre { background: var(--card2); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 2px 0 6px; display: flex; flex-direction: column; gap: 8px; }
+.cq-tit { font-weight: 800; font-size: 1rem; }
+.cq-tit small { display: block; color: var(--muted); font-weight: 600; font-size: .74rem; margin-top: 2px; }
+.cq-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .92rem; color: var(--muted); }
+.cq-row b { color: var(--fg); font-weight: 800; font-variant-numeric: tabular-nums; }
+.cq-row.neto { border-top: 1px solid var(--line); padding-top: 8px; }
+.cq-row.neto b, .cq-row.gan b { color: var(--accent); font-size: 1.1rem; }
+.cq-gin { color: var(--fg); font-weight: 800; }
+.cq-gastos { width: 120px; background: var(--card); border: 2px solid var(--line); color: var(--fg); font: inherit; font-weight: 800; text-align: right; padding: 7px 10px; border-radius: 10px; }
+.cq-gastos:focus { outline: none; border-color: var(--accent); }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -206,7 +218,12 @@ const PANEL = {
 
 <script>
 const $ = (id) => document.getElementById(id);
-let DATOS = [], FILTRO = "todas", VISTA = "lista";
+let DATOS = [], FILTRO = "todas", VISTA = "lista", ADMIN = false;
+// Muestra u oculta los controles de administrador (editar, eliminar, agregar) según el rol.
+function aplicarRol() {
+  $("agregar").hidden = !ADMIN;
+  document.body.classList.toggle("visor", !ADMIN);
+}
 
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2600); }
 
@@ -239,6 +256,7 @@ async function entrar() {
     if (!r.ok) { $("loginMsg").textContent = "No se pudo conectar."; return; }
     _clave = c; try { localStorage.setItem("panel-clave", c); } catch (_) {}
     DATOS = r.filas || [];
+    ADMIN = !!r.admin; aplicarRol();
     $("login").hidden = true; $("panel").hidden = false;
     render();
   } catch (e) { $("loginMsg").textContent = "No se pudo conectar. Verifica que ya actualizaste y publicaste el código de la hoja."; }
@@ -248,7 +266,7 @@ $("clave").addEventListener("keydown", (e) => { if (e.key === "Enter") entrar();
 
 async function recargar() {
   toast("Actualizando…");
-  try { const r = await jsonp({ api: "listar", clave: clave() }); if (r.ok) { DATOS = r.filas || []; render(); toast("Listo"); } }
+  try { const r = await jsonp({ api: "listar", clave: clave() }); if (r.ok) { DATOS = r.filas || []; ADMIN = !!r.admin; aplicarRol(); render(); toast("Listo"); } }
   catch (e) { toast("No se pudo actualizar"); }
 }
 $("recargar").addEventListener("click", recargar);
@@ -405,20 +423,65 @@ function renderAgenda(box) {
   const conFecha = DATOS.filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha || "")));
   if (!conFecha.length) { box.innerHTML = '<p class="vacio">No hay servicios con fecha.</p>'; return; }
   conFecha.sort((a, b) => (a.fecha + (a.hora || "")).localeCompare(b.fecha + (b.hora || "")));
-  let diaActual = "";
-  conFecha.forEach((d) => {
-    if (d.fecha !== diaActual) {
-      diaActual = d.fecha;
-      const h = document.createElement("div");
-      h.className = "dia-head";
-      const n = conFecha.filter((x) => x.fecha === d.fecha).length;
-      const ocup = ocupadoDelDia(d.fecha);
-      h.innerHTML = fechaLarga(d.fecha) + ` <small>${n} servicio${n > 1 ? "s" : ""}</small>` +
-        (ocup.length ? `<span class="ocupado">⏰ Ocupado: ${ocup.join(" · ")}</span>` : "");
-      box.appendChild(h);
-    }
-    box.appendChild(crearCard(d));
+  // Agrupar por día
+  const dias = [];
+  const idx = {};
+  conFecha.forEach((d) => { if (!(d.fecha in idx)) { idx[d.fecha] = dias.length; dias.push({ fecha: d.fecha, items: [] }); } dias[idx[d.fecha]].items.push(d); });
+  dias.forEach((grupo) => {
+    const h = document.createElement("div");
+    h.className = "dia-head";
+    const n = grupo.items.length;
+    const ocup = ocupadoDelDia(grupo.fecha);
+    h.innerHTML = fechaLarga(grupo.fecha) + ` <small>${n} servicio${n > 1 ? "s" : ""}</small>` +
+      (ocup.length ? `<span class="ocupado">⏰ Ocupado: ${ocup.join(" · ")}</span>` : "");
+    box.appendChild(h);
+    grupo.items.forEach((d) => {
+      const card = crearCard(d);
+      // Chulo para incluir el servicio en el cuadre del día (solo admin)
+      if (ADMIN) {
+        const chk = document.createElement("input");
+        chk.type = "checkbox"; chk.className = "sel"; chk.title = "Incluir en el cuadre del día";
+        chk.dataset.fecha = grupo.fecha; chk.dataset.precio = Number(d.precio) || 0;
+        chk.addEventListener("change", () => recalcCuadre(grupo.fecha));
+        card.querySelector(".c-top").prepend(chk);
+      }
+      box.appendChild(card);
+    });
+    // Caja de cuadre del día (solo admin)
+    if (ADMIN) box.appendChild(crearCuadre(grupo.fecha));
   });
+}
+
+// Caja de cuentas del día: suma de servicios marcados − gastos → 30% conductor, 70% para ti
+function crearCuadre(fecha) {
+  const box = document.createElement("div");
+  box.className = "cuadre"; box.dataset.fecha = fecha;
+  box.innerHTML = `
+    <div class="cq-tit">🧮 Cuadre del día <small>marca con ☑️ los servicios de este día</small></div>
+    <div class="cq-row"><span>Servicios marcados</span><b class="cq-n">0</b></div>
+    <div class="cq-row"><span>Total servicios</span><b class="cq-serv">$0</b></div>
+    <div class="cq-row"><span>Gastos del día</span><span class="cq-gin">$ <input class="cq-gastos" type="text" inputmode="numeric" placeholder="0"></span></div>
+    <div class="cq-row neto"><span>Queda (servicios − gastos)</span><b class="cq-neto">$0</b></div>
+    <div class="cq-row"><span>Pago conductor (30%)</span><b class="cq-cond">$0</b></div>
+    <div class="cq-row gan"><span>Tu ganancia (70%)</span><b class="cq-gan">$0</b></div>`;
+  const g = box.querySelector(".cq-gastos");
+  g.addEventListener("input", () => { const n = g.value.replace(/\D/g, ""); g.value = n ? num(n) : ""; recalcCuadre(fecha); });
+  return box;
+}
+function recalcCuadre(fecha) {
+  const box = document.querySelector('.cuadre[data-fecha="' + fecha + '"]');
+  if (!box) return;
+  const sel = [...document.querySelectorAll('.sel')].filter((c) => c.dataset.fecha === fecha && c.checked);
+  const serv = sel.reduce((t, c) => t + (Number(c.dataset.precio) || 0), 0);
+  const gastos = Number((box.querySelector(".cq-gastos").value || "").replace(/\D/g, "")) || 0;
+  const neto = serv - gastos;
+  const cond = Math.round(neto * 0.30);
+  const gan = neto - cond;
+  box.querySelector(".cq-n").textContent = sel.length;
+  box.querySelector(".cq-serv").textContent = "$" + num(serv);
+  box.querySelector(".cq-neto").textContent = "$" + num(neto);
+  box.querySelector(".cq-cond").textContent = "$" + num(cond);
+  box.querySelector(".cq-gan").textContent = "$" + num(gan);
 }
 
 function crearCard(d) {
@@ -433,7 +496,7 @@ function crearCard(d) {
     if (choques.length) chips.push('<span class="chip alerta">⚠️ Cruce de horario</span>');
     const cel = waNum(d.celular);
     card.innerHTML = `
-      <div class="c-top"><div class="cod">🔖 ${d.codigo || "—"}</div><div style="display:flex;align-items:center;gap:8px"><span class="recibido">${d.recibido || ""}</span><button type="button" class="btn-del" aria-label="Eliminar">🗑️</button></div></div>
+      <div class="c-top"><div class="cod">🔖 ${d.codigo || "—"}</div><div style="display:flex;align-items:center;gap:8px"><span class="recibido">${d.recibido || ""}</span>${ADMIN ? '<button type="button" class="btn-del" aria-label="Eliminar">🗑️</button>' : ""}</div></div>
       <div class="cliente">${esc(d.nombre || "Sin nombre")}</div>
       <div class="linea">📍 <b>${esc(lugar(d, "o"))}</b> → <b>${esc(lugar(d, "d"))}</b></div>
       <div class="chips">${chips.join("")}</div>
@@ -481,16 +544,20 @@ function crearCard(d) {
 
     const btnLlamar = crearA("a-sec", "📞 Llamar", "tel:" + cel);
     acc.appendChild(btnLlamar);
-    const btnEdit = document.createElement("button");
-    btnEdit.className = "a-sec"; btnEdit.textContent = "✏️ Editar";
-    btnEdit.addEventListener("click", () => abrirEditar(d));
-    acc.appendChild(btnEdit);
 
-    card.querySelector(".btn-del").addEventListener("click", async () => {
-      if (!confirm("¿Eliminar esta solicitud de " + (d.nombre || "") + "? No se puede deshacer.")) return;
-      const r = await accion({ action: "eliminar", id: d.id }, "Solicitud eliminada");
-      if (r && r.ok) { DATOS = DATOS.filter((x) => x.id !== d.id); render(); }
-    });
+    if (ADMIN) {
+      const btnEdit = document.createElement("button");
+      btnEdit.className = "a-sec"; btnEdit.textContent = "✏️ Editar";
+      btnEdit.addEventListener("click", () => abrirEditar(d));
+      acc.appendChild(btnEdit);
+
+      const del = card.querySelector(".btn-del");
+      if (del) del.addEventListener("click", async () => {
+        if (!confirm("¿Eliminar esta solicitud de " + (d.nombre || "") + "? No se puede deshacer.")) return;
+        const r = await accion({ action: "eliminar", id: d.id }, "Solicitud eliminada");
+        if (r && r.ok) { DATOS = DATOS.filter((x) => x.id !== d.id); render(); }
+      });
+    }
 
     return card;
 }
