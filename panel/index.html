@@ -47,8 +47,8 @@ img { max-width: 100%; }
 .stat-btn { border: 0; font: inherit; cursor: pointer; color: var(--fg); }
 .stat-btn[aria-pressed="true"] { background: var(--accent); }
 .stat-btn[aria-pressed="true"] b, .stat-btn[aria-pressed="true"] span { color: var(--ink); }
-.vista { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 10px; }
-.vista button { background: var(--card); color: var(--fg); border: 0; border-radius: 12px; font: inherit; font-weight: 700; font-size: .92rem; padding: 11px; cursor: pointer; }
+.vista { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding-bottom: 10px; }
+.vista button { background: var(--card); color: var(--fg); border: 0; border-radius: 12px; font: inherit; font-weight: 700; font-size: .9rem; padding: 11px 6px; cursor: pointer; }
 .vista button[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
 .dia-head { position: sticky; top: 56px; background: var(--bg); padding: 10px 2px 6px; font-weight: 800; font-size: 1.05rem; z-index: 5; text-transform: capitalize; }
 .dia-head small { color: var(--muted); font-weight: 700; font-size: .78rem; margin-left: 6px; text-transform: none; }
@@ -134,6 +134,23 @@ dialog#modalAgregar::backdrop { background: rgba(0,0,0,.7); }
 .cq-gadd { align-self: flex-start; background: var(--card); border: 1px dashed var(--line); color: var(--fg); font: inherit; font-weight: 700; font-size: .85rem; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
 .cq-gresumen { color: var(--muted); font-size: .8rem; font-weight: 600; }
 .cq-gresumen:not(:empty) { padding: 0 2px; }
+.cq-compartir { margin-top: 4px; background: var(--wa); color: #06281a; border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .95rem; padding: 12px; cursor: pointer; }
+/* Tarjeta archivada: atenuada */
+.card.archivada { opacity: .6; }
+.card.archivada .cliente::after { content: " · 🗄️ archivada"; color: var(--muted); font-size: .8rem; font-weight: 700; }
+/* Vista Análisis */
+.an-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+.an-s { background: var(--card); border-radius: 14px; padding: 12px; text-align: center; }
+.an-s b { display: block; font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.an-s span { font-size: .72rem; color: var(--muted); font-weight: 600; }
+.an-bloque { background: var(--card); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
+.an-tit { font-weight: 800; font-size: .98rem; margin-bottom: 10px; }
+.an-bar { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
+.an-k { flex: none; width: 42%; font-size: .82rem; color: var(--muted); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.an-track { flex: 1; height: 12px; background: var(--card2); border-radius: 999px; overflow: hidden; }
+.an-fill { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.an-v { flex: none; width: 26px; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; font-size: .85rem; }
+.an-nota { color: var(--muted); font-size: .8rem; text-align: center; margin: 6px 0 40px; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -174,7 +191,8 @@ const PANEL = {
     <div class="stats" id="stats"></div>
     <div class="vista" id="vista">
       <button data-v="lista" aria-pressed="true">📋 Lista</button>
-      <button data-v="agenda" aria-pressed="false">📅 Agenda por día</button>
+      <button data-v="agenda" aria-pressed="false">📅 Agenda</button>
+      <button data-v="analisis" aria-pressed="false">📊 Análisis</button>
     </div>
     <div class="filtros" id="filtros">
       <button data-f="todas" aria-pressed="true">Todas</button>
@@ -182,6 +200,7 @@ const PANEL = {
       <button data-f="pendientes" aria-pressed="false">Por cotizar</button>
       <button data-f="aceptadas" aria-pressed="false">Aceptadas</button>
       <button data-f="agendadas" aria-pressed="false">Agendadas</button>
+      <button data-f="archivadas" aria-pressed="false">🗄️ Archivadas</button>
     </div>
     <div class="lista" id="lista"></div>
   </main>
@@ -296,7 +315,7 @@ $("vista").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   VISTA = b.dataset.v;
   [...$("vista").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-  $("filtros").style.display = VISTA === "agenda" ? "none" : "flex";
+  $("filtros").style.display = (VISTA === "agenda" || VISTA === "analisis") ? "none" : "flex";
   render();
 });
 // Tocar la casilla "Para hoy" abre la lista con los servicios de hoy
@@ -315,11 +334,12 @@ const num = (n) => (Number(n) || 0).toLocaleString("es-CO");
 function waNum(cel) { let n = String(cel || "").replace(/\D/g, ""); if (n.length === 10) n = "57" + n; return n; }
 function lugar(d, p) { return [d[p + "_barrio"], d[p + "_municipio"]].filter(Boolean).join(", ") || "según mapa"; }
 function agendado(d) { return String(d.notas || "").indexOf("✅ Agendado") === 0; }
+function archivada(d) { return String(d.archivado || "").trim() === "Sí"; }
 // Análisis de agenda: cada servicio dura ~3 horas
 const DURACION_MIN = 180;
 function minHora(h) { const m = String(h || "").match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null; }
 function hhmm(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
-function comprometido(d) { return d.acepto === "Sí" || agendado(d); }
+function comprometido(d) { return !archivada(d) && (d.acepto === "Sí" || agendado(d)); }
 function cruces(d) {
   const ini = minHora(d.hora); if (ini === null || !d.fecha) return [];
   const fin = ini + DURACION_MIN;
@@ -418,6 +438,8 @@ async function agendar(d, btn) {
 
 // ---- Render ----
 function pasaFiltro(d) {
+  if (FILTRO === "archivadas") return archivada(d);
+  if (archivada(d)) return false; // las archivadas solo salen en su filtro
   if (FILTRO === "hoy") return (d.fecha || "") === hoyISO() || d.ya_mismo === "Sí";
   if (FILTRO === "pendientes") return !d.precio;
   if (FILTRO === "aceptadas") return d.acepto === "Sí";
@@ -425,13 +447,15 @@ function pasaFiltro(d) {
   return true;
 }
 function render() {
-  // Totales
-  const hoy = DATOS.filter((d) => (d.fecha || "") === hoyISO() || d.ya_mismo === "Sí").length;
+  // Totales (sin contar las archivadas)
+  const activas = DATOS.filter((d) => !archivada(d));
+  const hoy = activas.filter((d) => (d.fecha || "") === hoyISO() || d.ya_mismo === "Sí").length;
   $("stats").innerHTML =
-    `<div class="stat"><b>${DATOS.length}</b><span>Solicitudes</span></div>` +
+    `<div class="stat"><b>${activas.length}</b><span>Solicitudes</span></div>` +
     `<button type="button" class="stat stat-btn" data-go="hoy"><b>${hoy}</b><span>Para hoy ›</span></button>`;
 
   const box = $("lista"); box.innerHTML = "";
+  if (VISTA === "analisis") return renderAnalisis(box);
   if (VISTA === "agenda") return renderAgenda(box);
   const lista = DATOS.filter(pasaFiltro);
   if (!lista.length) { box.innerHTML = '<p class="vacio">No hay solicitudes en este filtro.</p>'; return; }
@@ -440,7 +464,7 @@ function render() {
 
 // Vista Agenda: servicios agrupados por día (fecha del trasteo), ordenados por fecha y hora
 function renderAgenda(box) {
-  const conFecha = DATOS.filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha || "")));
+  const conFecha = DATOS.filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha || "")) && !archivada(d));
   if (!conFecha.length) { box.innerHTML = '<p class="vacio">No hay servicios con fecha.</p>'; return; }
   conFecha.sort((a, b) => (a.fecha + (a.hora || "")).localeCompare(b.fecha + (b.hora || "")));
   // Agrupar por día
@@ -488,7 +512,9 @@ function crearCuadre(fecha) {
     <div class="cq-gresumen"></div>
     <div class="cq-row neto"><span>Queda (servicios − gastos)</span><b class="cq-neto">$0</b></div>
     <div class="cq-row"><span>Pago conductor (30%)</span><b class="cq-cond">$0</b></div>
-    <div class="cq-row gan"><span>Tu ganancia (70%)</span><b class="cq-gan">$0</b></div>`;
+    <div class="cq-row gan"><span>Tu ganancia (70%)</span><b class="cq-gan">$0</b></div>
+    <button type="button" class="cq-compartir">📤 Compartir cuadre</button>`;
+  box.querySelector(".cq-compartir").addEventListener("click", () => compartirCuadre(fecha));
   const det = box.querySelector(".cq-gdet");
   const car = box.querySelector(".cq-gcar");
   box.querySelector(".cq-gtoggle").addEventListener("click", () => {
@@ -537,10 +563,90 @@ function recalcCuadre(fecha) {
   box.querySelector(".cq-cond").textContent = "$" + num(cond);
   box.querySelector(".cq-gan").textContent = "$" + num(gan);
 }
+// Arma el texto del cuadre y abre el selector del celular (WhatsApp → grupo, conductor, etc.)
+function compartirCuadre(fecha) {
+  const box = document.querySelector('.cuadre[data-fecha="' + fecha + '"]');
+  if (!box) return;
+  recalcCuadre(fecha);
+  const n = box.querySelector(".cq-n").textContent;
+  if (n === "0") { toast("Marca primero los servicios del día ☑️"); return; }
+  const L = [
+    "🧮 *Cuadre del día — Transportes Don Ramón*",
+    "📅 " + fechaLarga(fecha), "",
+    "✅ Servicios: " + n,
+    "💰 Total servicios: " + box.querySelector(".cq-serv").textContent,
+  ];
+  const partes = box.querySelector(".cq-gresumen").textContent;
+  L.push("", "🧾 Gastos: " + box.querySelector(".cq-gtot").textContent);
+  if (partes) partes.split(" · ").forEach((g) => L.push("• " + g));
+  L.push(
+    "", "🟢 *Queda (servicios − gastos): " + box.querySelector(".cq-neto").textContent + "*",
+    "👷 Pago conductor (30%): " + box.querySelector(".cq-cond").textContent,
+    "🤝 Ganancia dueño (70%): " + box.querySelector(".cq-gan").textContent
+  );
+  const texto = L.join("\n");
+  if (navigator.share) {
+    navigator.share({ text: texto }).catch(() => {});
+  } else {
+    window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(texto), "_blank");
+  }
+}
+
+// Vista Análisis: patrones de días, horas, meses, municipios y modalidad (incluye archivadas)
+function nombreMes(m) { return ["", "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][m] || ""; }
+function barras(titulo, mapa, limite, ordenar) {
+  let ent = Object.entries(mapa).filter(([, v]) => v > 0);
+  if (!ent.length) return "";
+  if (ordenar !== false) ent.sort((a, b) => b[1] - a[1]);
+  if (limite) ent = ent.slice(0, limite);
+  const max = Math.max.apply(null, ent.map(([, v]) => v));
+  const filas = ent.map(([k, v]) => `<div class="an-bar"><span class="an-k">${esc(k)}</span><span class="an-track"><span class="an-fill" style="width:${Math.max(6, Math.round(v / max * 100))}%"></span></span><b class="an-v">${v}</b></div>`).join("");
+  return `<div class="an-bloque"><div class="an-tit">${esc(titulo)}</div>${filas}</div>`;
+}
+function renderAnalisis(box) {
+  const todos = DATOS;
+  if (!todos.length) { box.innerHTML = '<p class="vacio">Aún no hay solicitudes para analizar.</p>'; return; }
+  const acept = todos.filter((d) => d.acepto === "Sí");
+  const conPr = acept.filter((d) => Number(d.precio) > 0);
+  const ticket = conPr.length ? Math.round(conPr.reduce((t, d) => t + Number(d.precio), 0) / conPr.length) : 0;
+  const pct = Math.round(acept.length / todos.length * 100);
+  const archN = todos.filter(archivada).length;
+
+  const diasNom = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+  const dow = {}; diasNom.forEach((x) => dow[x] = 0);
+  const franjas = { "🌙 Madrugada (12am–6am)": 0, "🌅 Mañana (6am–12m)": 0, "☀️ Tarde (12m–6pm)": 0, "🌆 Noche (6pm–12am)": 0 };
+  const meses = {}, muni = {}, modal = { "1 ayudante": 0, "2 ayudantes": 0 };
+  todos.forEach((d) => {
+    const m = String(d.fecha || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) {
+      const dt = new Date(+m[1], +m[2] - 1, +m[3]);
+      dow[diasNom[dt.getDay()]]++;
+      const k = nombreMes(+m[2]) + " " + m[1]; meses[k] = (meses[k] || 0) + 1;
+    }
+    const h = minHora(d.hora);
+    if (h !== null) { const hr = Math.floor(h / 60); const f = hr < 6 ? 0 : hr < 12 ? 1 : hr < 18 ? 2 : 3; franjas[Object.keys(franjas)[f]]++; }
+    const om = String(d.o_municipio || "").trim(); if (om) muni[om] = (muni[om] || 0) + 1;
+    if (/2|dos/i.test(d.modalidad || "")) modal["2 ayudantes"]++; else if (d.modalidad) modal["1 ayudante"]++;
+  });
+
+  box.innerHTML =
+    `<div class="an-stats">
+      <div class="an-s"><b>${todos.length}</b><span>Solicitudes</span></div>
+      <div class="an-s"><b>${acept.length}</b><span>Aceptadas</span></div>
+      <div class="an-s"><b>${pct}%</b><span>Aceptación</span></div>
+      <div class="an-s"><b>$${num(ticket)}</b><span>Valor promedio</span></div>
+    </div>`
+    + barras("📆 Días que más piden", dow)
+    + barras("🕒 Horas que más piden", franjas, 0, false)
+    + barras("📍 Municipios de recogida", muni, 6)
+    + barras("👥 Modalidad", modal, 0, false)
+    + barras("🗓️ Por mes", meses, 12, false)
+    + (archN ? `<p class="an-nota">🗄️ Incluye ${archN} archivada${archN > 1 ? "s" : ""}.</p>` : "");
+}
 
 function crearCard(d) {
     const card = document.createElement("div");
-    card.className = "card" + (agendado(d) ? " agendado" : "");
+    card.className = "card" + (agendado(d) ? " agendado" : "") + (archivada(d) ? " archivada" : "");
     const chips = [];
     if (d.ya_mismo === "Sí") chips.push('<span class="chip ya">⚡ Ya mismo</span>');
     if (d.acepto === "Sí") chips.push('<span class="chip ok">✅ Aceptó</span>');
@@ -604,6 +710,15 @@ function crearCard(d) {
       btnEdit.className = "a-sec"; btnEdit.textContent = "✏️ Editar";
       btnEdit.addEventListener("click", () => abrirEditar(d));
       acc.appendChild(btnEdit);
+
+      const btnArch = document.createElement("button");
+      btnArch.className = "a-sec"; btnArch.textContent = archivada(d) ? "♻️ Desarchivar" : "🗄️ Archivar";
+      btnArch.addEventListener("click", async () => {
+        const nuevo = archivada(d) ? "" : "Sí";
+        const r = await accion({ action: "archivar", id: d.id, valor: nuevo || "No" }, nuevo ? "Archivada (guardada para análisis)" : "Desarchivada");
+        if (r && r.ok) { d.archivado = nuevo; render(); }
+      });
+      acc.appendChild(btnArch);
 
       const del = card.querySelector(".btn-del");
       if (del) del.addEventListener("click", async () => {
