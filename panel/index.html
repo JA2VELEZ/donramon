@@ -71,6 +71,9 @@ img { max-width: 100%; }
 .chip { background: var(--card2); border-radius: 999px; padding: 4px 10px; font-size: .8rem; font-weight: 700; }
 .chip.ok { background: #1e3a24; color: var(--ok); }
 .chip.ya { background: #3a3410; color: var(--accent); }
+.chip.alerta { background: #3a1414; color: var(--danger); }
+.aviso-cruce { background: #3a1414; color: var(--danger); border-radius: 10px; padding: 8px 12px; font-size: .85rem; font-weight: 700; }
+.dia-head .ocupado { display: block; font-size: .72rem; color: var(--muted); font-weight: 600; margin-top: 2px; text-transform: none; }
 .precio-row { display: flex; gap: 8px; align-items: center; }
 .precio-row span { color: var(--muted); font-weight: 700; }
 .precio-row input { flex: 1; min-width: 0; background: var(--card2); border: 2px solid var(--line); color: var(--fg); font: inherit; font-weight: 700; padding: 10px 12px; border-radius: 12px; }
@@ -231,6 +234,22 @@ const num = (n) => (Number(n) || 0).toLocaleString("es-CO");
 function waNum(cel) { let n = String(cel || "").replace(/\D/g, ""); if (n.length === 10) n = "57" + n; return n; }
 function lugar(d, p) { return [d[p + "_barrio"], d[p + "_municipio"]].filter(Boolean).join(", ") || "según mapa"; }
 function agendado(d) { return String(d.notas || "").indexOf("✅ Agendado") === 0; }
+// Análisis de agenda: cada servicio dura ~3 horas
+const DURACION_MIN = 180;
+function minHora(h) { const m = String(h || "").match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+function hhmm(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+function comprometido(d) { return d.acepto === "Sí" || agendado(d); }
+function cruces(d) {
+  const ini = minHora(d.hora); if (ini === null || !d.fecha) return [];
+  const fin = ini + DURACION_MIN;
+  return DATOS.filter((x) => x.id !== d.id && x.fecha === d.fecha && comprometido(x) && minHora(x.hora) !== null)
+    .filter((x) => { const xi = minHora(x.hora); return ini < xi + DURACION_MIN && xi < fin; });
+}
+function ocupadoDelDia(fecha) {
+  return DATOS.filter((x) => x.fecha === fecha && comprometido(x) && minHora(x.hora) !== null)
+    .sort((a, b) => minHora(a.hora) - minHora(b.hora))
+    .map((x) => hhmm(minHora(x.hora)) + "–" + hhmm(minHora(x.hora) + DURACION_MIN));
+}
 
 function fechaBonita(f) {
   const m = String(f || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -353,7 +372,9 @@ function renderAgenda(box) {
       const h = document.createElement("div");
       h.className = "dia-head";
       const n = conFecha.filter((x) => x.fecha === d.fecha).length;
-      h.innerHTML = fechaLarga(d.fecha) + ` <small>${n} servicio${n > 1 ? "s" : ""}</small>`;
+      const ocup = ocupadoDelDia(d.fecha);
+      h.innerHTML = fechaLarga(d.fecha) + ` <small>${n} servicio${n > 1 ? "s" : ""}</small>` +
+        (ocup.length ? `<span class="ocupado">⏰ Ocupado: ${ocup.join(" · ")}</span>` : "");
       box.appendChild(h);
     }
     box.appendChild(crearCard(d));
@@ -368,12 +389,15 @@ function crearCard(d) {
     if (d.acepto === "Sí") chips.push('<span class="chip ok">✅ Aceptó</span>');
     if (d.km) chips.push(`<span class="chip">🧭 ${d.km} km</span>`);
     if (d.modalidad) chips.push(`<span class="chip">👥 ${/2|dos/i.test(d.modalidad) ? "2 ayud." : "1 ayud."}</span>`);
+    const choques = cruces(d);
+    if (choques.length) chips.push('<span class="chip alerta">⚠️ Cruce de horario</span>');
     const cel = waNum(d.celular);
     card.innerHTML = `
       <div class="c-top"><div class="cod">🔖 ${d.codigo || "—"}</div><div style="display:flex;align-items:center;gap:8px"><span class="recibido">${d.recibido || ""}</span><button type="button" class="btn-del" aria-label="Eliminar">🗑️</button></div></div>
       <div class="cliente">${esc(d.nombre || "Sin nombre")}</div>
       <div class="linea">📍 <b>${esc(lugar(d, "o"))}</b> → <b>${esc(lugar(d, "d"))}</b></div>
       <div class="chips">${chips.join("")}</div>
+      ${choques.length ? `<div class="aviso-cruce">⚠️ Choca con: ${choques.map((x) => esc((x.codigo || x.nombre || "otro")) + " (" + (x.hora || "") + ")").join(", ")}. Un servicio dura ~3 h.</div>` : ""}
       <div class="precio-row"><span>$</span><input type="text" inputmode="numeric" placeholder="Precio cotizado" value="${d.precio ? num(d.precio) : ""}"></div>
       <div class="acciones"></div>`;
     const precioInput = card.querySelector(".precio-row input");
