@@ -212,38 +212,56 @@ function mensajeCotizacion(d, precio) {
   L.push("", "💰 *Valor total: $" + num(precio) + "*", "", "¿Desea confirmar el servicio? Quedamos atentos. ✅");
   return L.join("\n");
 }
-function bloqueLugar(d, p, titulo) {
-  const L = ["", titulo];
-  const dir = String(d[p + "_direccion"] || "").replace(/\s*\(aprox\. según el mapa\)\s*$/, "");
-  L.push("📌 " + [d[p + "_barrio"], d[p + "_municipio"], d[p + "_departamento"]].filter(Boolean).join(", "));
-  if (dir) L.push("🏠 Dirección: " + dir);
-  if (d[p + "_piso"]) L.push("🏢 Piso " + d[p + "_piso"] + (d[p + "_tipo_acceso"] ? " · " + d[p + "_tipo_acceso"] : ""));
-  if (d[p + "_mapa"]) L.push("🗺️ Ver punto: " + d[p + "_mapa"]);
+function fechaLarga(f) {
+  const m = String(f || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return f || "";
+  const dias = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  const meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const dt = new Date(+m[1], +m[2]-1, +m[3]);
+  return dias[dt.getDay()] + ", " + (+m[3]) + " de " + meses[+m[2]-1] + " de " + m[1];
+}
+function horaLarga(h) {
+  const m = String(h || "").match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return h || "";
+  let hh = +m[1]; const ampm = hh < 12 ? "a. m." : "p. m.";
+  hh = hh % 12; if (hh === 0) hh = 12;
+  return hh + ":" + m[2] + " " + ampm;
+}
+function bloqueLugarCliente(d, p, titulo) {
+  const L = ["", titulo + ":"];
+  L.push("🌎 Departamento: " + (d[p + "_departamento"] || ""));
+  L.push("🌆 Municipio: " + (d[p + "_municipio"] || ""));
+  L.push("🏡 Barrio / sector: " + (d[p + "_barrio"] || ""));
+  L.push("🏠 Dirección: " + (d[p + "_direccion"] || "marcada en el mapa 📌"));
+  if (d[p + "_piso"]) L.push("🏢 Piso: " + d[p + "_piso"]);
+  if (d[p + "_tipo_acceso"]) L.push("🚪 Acceso: " + d[p + "_tipo_acceso"]);
+  if (d[p + "_mapa"]) L.push("📌 Ver en Google Maps: " + d[p + "_mapa"]);
   return L;
 }
 function mensajeConductor(d) {
+  const emoji = /2|dos/i.test(d.modalidad || "") ? "👷👷" : "👷";
   let L = [
     "🚚 *SERVICIO ASIGNADO*",
-    "🔖 " + (d.codigo || ""),
-    "━━━━━━━━━━━━━━",
-    "👤 *Cliente:* " + (d.nombre || ""),
-    "📞 *Celular:* " + (d.celular || ""),
-    "📅 *Fecha:* " + (d.ya_mismo === "Sí" ? "⚡ Ya mismo" : fechaBonita(d.fecha)) + (d.hora && d.ya_mismo !== "Sí" ? " · " + d.hora : ""),
+    "🔖 *CÓDIGO: " + (d.codigo || "") + "*", "",
+    "✅ *SOLICITUD DE TRASTEO*", "",
+    "👤 *Nombres y apellidos:* " + (d.nombre || ""),
+    "📞 *Celular:* " + (d.celular || ""), "",
+    "📅 *Fecha:* " + (d.ya_mismo === "Sí" ? "⚡ Ya mismo" : fechaLarga(d.fecha)),
+    "🕒 *Hora:* " + horaLarga(d.hora),
   ];
-  L = L.concat(bloqueLugar(d, "o", "📍 *RECOGIDA*"));
-  if (d.parada === "Sí") { L = L.concat(bloqueLugar(d, "p", "🛑 *PARADA ADICIONAL*")); if (d.p_que) L.push("📦 " + d.p_que); }
-  L = L.concat(bloqueLugar(d, "d", "🏁 *ENTREGA*"));
-  L.push("━━━━━━━━━━━━━━");
-  if (d.vehiculo) L.push("🚛 *Vehículo:* " + d.vehiculo);
-  if (d.modalidad) L.push("👥 *Modalidad:* " + d.modalidad + " " + (/2|dos/i.test(d.modalidad) ? "👷👷" : "👷"));
-  const extras = [d.embalaje === "Sí" ? "Embalaje" : "", d.desarme === "Sí" ? "Desarme y armado" : ""].filter(Boolean).join(" · ");
-  if (extras) L.push("⚙️ *Opciones:* " + extras);
-  if (d.elementos) L.push("", "📦 *Elementos a transportar:*", d.elementos);
-  if (d.otros) L.push("📝 Otros: " + d.otros);
-  if (d.km) L.push("", "📏 Distancia: " + d.km + " km" + (d.minutos ? " · ~" + d.minutos + " min" : ""));
+  L = L.concat(bloqueLugarCliente(d, "o", "📍 *Dirección de recogida*"));
+  if (d.parada === "Sí") { L = L.concat(bloqueLugarCliente(d, "p", "🛑 *Parada adicional*")); if (d.p_que) L.push("📦 Se recoge / se deja: " + d.p_que); }
+  L = L.concat(bloqueLugarCliente(d, "d", "🏁 *Dirección de entrega*"));
+  L.push("", "📦 *Elementos a transportar:*");
+  String(d.elementos || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (it) { L.push("🔹 " + it); });
+  if (d.otros) L.push("🔹 " + d.otros);
+  L.push("", "🚚 *Vehículo:* " + (d.vehiculo || ""), "", "👥 *Modalidad:* " + (d.modalidad || "") + " " + emoji);
+  const extras = [d.embalaje === "Sí" ? "Embalaje" : "", d.desarme === "Sí" ? "Desarme y armado" : ""].filter(Boolean).join(", ");
+  if (extras) L.push("", "⚙️ *Opciones:* " + extras);
+  if (d.pago) L.push("", "💳 *Forma de pago:* " + d.pago);
   if (d.precio) L.push("", "💵 *Valor acordado: $" + num(d.precio) + "*");
-  if (d.ruta) L.push("", "🧭 *Ruta completa:* " + d.ruta);
-  return L.filter((x) => x !== undefined).join("\n");
+  if (d.ruta) L.push("", "🧭 *Ruta completa (recogida → entrega):*", d.ruta);
+  return L.filter(function (x) { return x !== undefined; }).join("\n");
 }
 function wa(numero, texto) { return "https://api.whatsapp.com/send?" + (numero ? "phone=" + numero + "&" : "") + "text=" + encodeURIComponent(texto); }
 
