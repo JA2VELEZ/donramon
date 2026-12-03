@@ -212,19 +212,37 @@ function mensajeCotizacion(d, precio) {
   L.push("", "💰 *Valor total: $" + num(precio) + "*", "", "¿Desea confirmar el servicio? Quedamos atentos. ✅");
   return L.join("\n");
 }
+function bloqueLugar(d, p, titulo) {
+  const L = ["", titulo];
+  const dir = String(d[p + "_direccion"] || "").replace(/\s*\(aprox\. según el mapa\)\s*$/, "");
+  L.push("📌 " + [d[p + "_barrio"], d[p + "_municipio"], d[p + "_departamento"]].filter(Boolean).join(", "));
+  if (dir) L.push("🏠 Dirección: " + dir);
+  if (d[p + "_piso"]) L.push("🏢 Piso " + d[p + "_piso"] + (d[p + "_tipo_acceso"] ? " · " + d[p + "_tipo_acceso"] : ""));
+  if (d[p + "_mapa"]) L.push("🗺️ Ver punto: " + d[p + "_mapa"]);
+  return L;
+}
 function mensajeConductor(d) {
-  const L = [
-    "🚚 *SERVICIO ASIGNADO* " + (d.codigo || ""), "",
-    "👤 Cliente: " + (d.nombre || "") + " · " + (d.celular || ""),
-    "📅 " + (d.ya_mismo === "Sí" ? "⚡ Ya mismo" : fechaBonita(d.fecha) + " " + (d.hora || "")), "",
-    "📍 Recogida: " + lugar(d, "o") + (d.o_direccion ? " – " + d.o_direccion : "") + (d.o_piso ? " (Piso " + d.o_piso + " · " + (d.o_tipo_acceso || "") + ")" : ""),
+  let L = [
+    "🚚 *SERVICIO ASIGNADO*",
+    "🔖 " + (d.codigo || ""),
+    "━━━━━━━━━━━━━━",
+    "👤 *Cliente:* " + (d.nombre || ""),
+    "📞 *Celular:* " + (d.celular || ""),
+    "📅 *Fecha:* " + (d.ya_mismo === "Sí" ? "⚡ Ya mismo" : fechaBonita(d.fecha)) + (d.hora && d.ya_mismo !== "Sí" ? " · " + d.hora : ""),
   ];
-  if (d.parada === "Sí") L.push("🛑 Parada: " + lugar(d, "p") + (d.p_direccion ? " – " + d.p_direccion : ""));
-  L.push("🏁 Entrega: " + lugar(d, "d") + (d.d_direccion ? " – " + d.d_direccion : "") + (d.d_piso ? " (Piso " + d.d_piso + " · " + (d.d_tipo_acceso || "") + ")" : ""));
-  L.push("", "👥 " + (d.modalidad || ""), d.vehiculo ? "🚛 " + d.vehiculo : "");
-  if (d.elementos) L.push("📦 " + d.elementos);
+  L = L.concat(bloqueLugar(d, "o", "📍 *RECOGIDA*"));
+  if (d.parada === "Sí") { L = L.concat(bloqueLugar(d, "p", "🛑 *PARADA ADICIONAL*")); if (d.p_que) L.push("📦 " + d.p_que); }
+  L = L.concat(bloqueLugar(d, "d", "🏁 *ENTREGA*"));
+  L.push("━━━━━━━━━━━━━━");
+  if (d.vehiculo) L.push("🚛 *Vehículo:* " + d.vehiculo);
+  if (d.modalidad) L.push("👥 *Modalidad:* " + d.modalidad + " " + (/2|dos/i.test(d.modalidad) ? "👷👷" : "👷"));
+  const extras = [d.embalaje === "Sí" ? "Embalaje" : "", d.desarme === "Sí" ? "Desarme y armado" : ""].filter(Boolean).join(" · ");
+  if (extras) L.push("⚙️ *Opciones:* " + extras);
+  if (d.elementos) L.push("", "📦 *Elementos a transportar:*", d.elementos);
+  if (d.otros) L.push("📝 Otros: " + d.otros);
+  if (d.km) L.push("", "📏 Distancia: " + d.km + " km" + (d.minutos ? " · ~" + d.minutos + " min" : ""));
   if (d.precio) L.push("", "💵 *Valor acordado: $" + num(d.precio) + "*");
-  if (d.ruta) L.push("", "🧭 Ruta: " + d.ruta);
+  if (d.ruta) L.push("", "🧭 *Ruta completa:* " + d.ruta);
   return L.filter((x) => x !== undefined).join("\n");
 }
 function wa(numero, texto) { return "https://api.whatsapp.com/send?" + (numero ? "phone=" + numero + "&" : "") + "text=" + encodeURIComponent(texto); }
