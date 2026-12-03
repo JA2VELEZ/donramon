@@ -47,8 +47,8 @@ img { max-width: 100%; }
 .stat-btn { border: 0; font: inherit; cursor: pointer; color: var(--fg); }
 .stat-btn[aria-pressed="true"] { background: var(--accent); }
 .stat-btn[aria-pressed="true"] b, .stat-btn[aria-pressed="true"] span { color: var(--ink); }
-.vista { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding-bottom: 10px; }
-.vista button { background: var(--card); color: var(--fg); border: 0; border-radius: 12px; font: inherit; font-weight: 700; font-size: .9rem; padding: 11px 6px; cursor: pointer; }
+.vista { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; }
+.vista button { flex: 1 1 calc(50% - 4px); background: var(--card); color: var(--fg); border: 0; border-radius: 12px; font: inherit; font-weight: 700; font-size: .9rem; padding: 11px 6px; cursor: pointer; }
 .vista button[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
 .dia-head { position: sticky; top: 56px; background: var(--bg); padding: 10px 2px 6px; font-weight: 800; font-size: 1.05rem; z-index: 5; text-transform: capitalize; }
 .dia-head small { color: var(--muted); font-weight: 700; font-size: .78rem; margin-left: 6px; text-transform: none; }
@@ -134,7 +134,22 @@ dialog#modalAgregar::backdrop { background: rgba(0,0,0,.7); }
 .cq-gadd { align-self: flex-start; background: var(--card); border: 1px dashed var(--line); color: var(--fg); font: inherit; font-weight: 700; font-size: .85rem; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
 .cq-gresumen { color: var(--muted); font-size: .8rem; font-weight: 600; }
 .cq-gresumen:not(:empty) { padding: 0 2px; }
-.cq-compartir { margin-top: 4px; background: var(--wa); color: #06281a; border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .95rem; padding: 12px; cursor: pointer; }
+.cq-acc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.cq-guardar { background: var(--accent); color: var(--ink); border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .9rem; padding: 12px 6px; cursor: pointer; }
+.cq-compartir { background: var(--wa); color: #06281a; border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .9rem; padding: 12px 6px; cursor: pointer; }
+/* Vista Finanzas */
+.fin-tot { background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--accent); border-radius: 18px; padding: 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+.fin-tt { font-weight: 800; font-size: 1.05rem; margin-bottom: 4px; }
+.fin-tt small { color: var(--muted); font-weight: 700; font-size: .75rem; margin-left: 6px; }
+.fin-card { background: var(--card); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 7px; }
+.fin-f { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1rem; text-transform: capitalize; }
+.fin-del { background: transparent; border: 0; font-size: 1.05rem; cursor: pointer; opacity: .7; padding: 2px 4px; }
+.fin-del:hover { opacity: 1; }
+.fin-r { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .92rem; color: var(--muted); }
+.fin-r b { color: var(--fg); font-weight: 800; font-variant-numeric: tabular-nums; }
+.fin-r.neto { border-top: 1px solid var(--line); padding-top: 7px; }
+.fin-r.neto b, .fin-r.prop b { color: var(--accent); font-size: 1.05rem; }
+.fin-det { color: var(--muted); font-size: .8rem; font-weight: 600; }
 /* Tarjeta archivada: atenuada */
 .card.archivada { opacity: .6; }
 .card.archivada .cliente::after { content: " · 🗄️ archivada"; color: var(--muted); font-size: .8rem; font-weight: 700; }
@@ -193,6 +208,7 @@ const PANEL = {
       <button data-v="lista" aria-pressed="true">📋 Lista</button>
       <button data-v="agenda" aria-pressed="false">📅 Agenda</button>
       <button data-v="analisis" aria-pressed="false">📊 Análisis</button>
+      <button data-v="finanzas" class="v-admin" aria-pressed="false">💰 Finanzas</button>
     </div>
     <div class="filtros" id="filtros">
       <button data-f="todas" aria-pressed="true">Todas</button>
@@ -252,9 +268,12 @@ const PANEL = {
 <script>
 const $ = (id) => document.getElementById(id);
 let DATOS = [], FILTRO = "todas", VISTA = "lista", ADMIN = false;
+let FIN = null, FIN_CARGANDO = false; // cierres de finanzas (se cargan desde la hoja)
 // Muestra u oculta los controles de administrador (editar, eliminar, agregar) según el rol.
 function aplicarRol() {
   $("agregar").hidden = !ADMIN;
+  document.querySelectorAll(".v-admin").forEach((b) => { b.hidden = !ADMIN; });
+  if (!ADMIN && (VISTA === "finanzas")) VISTA = "lista";
   document.body.classList.toggle("visor", !ADMIN);
 }
 
@@ -299,6 +318,7 @@ $("clave").addEventListener("keydown", (e) => { if (e.key === "Enter") entrar();
 
 async function recargar() {
   toast("Actualizando…");
+  FIN = null; // vuelve a leer finanzas desde la hoja
   try { const r = await jsonp({ api: "listar", clave: clave() }); if (r.ok) { DATOS = r.filas || []; ADMIN = !!r.admin; aplicarRol(); render(); toast("Listo"); } }
   catch (e) { toast("No se pudo actualizar"); }
 }
@@ -315,7 +335,7 @@ $("vista").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   VISTA = b.dataset.v;
   [...$("vista").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-  $("filtros").style.display = (VISTA === "agenda" || VISTA === "analisis") ? "none" : "flex";
+  $("filtros").style.display = (VISTA === "lista") ? "flex" : "none";
   render();
 });
 // Tocar la casilla "Para hoy" abre la lista con los servicios de hoy
@@ -455,6 +475,7 @@ function render() {
     `<button type="button" class="stat stat-btn" data-go="hoy"><b>${hoy}</b><span>Para hoy ›</span></button>`;
 
   const box = $("lista"); box.innerHTML = "";
+  if (VISTA === "finanzas") return renderFinanzas(box);
   if (VISTA === "analisis") return renderAnalisis(box);
   if (VISTA === "agenda") return renderAgenda(box);
   const lista = DATOS.filter(pasaFiltro);
@@ -513,8 +534,9 @@ function crearCuadre(fecha) {
     <div class="cq-row neto"><span>Queda (servicios − gastos)</span><b class="cq-neto">$0</b></div>
     <div class="cq-row"><span>Pago conductor (30%)</span><b class="cq-cond">$0</b></div>
     <div class="cq-row gan"><span>Tu ganancia (70%)</span><b class="cq-gan">$0</b></div>
-    <button type="button" class="cq-compartir">📤 Compartir cuadre</button>`;
+    <div class="cq-acc"><button type="button" class="cq-guardar">💾 Guardar en Finanzas</button><button type="button" class="cq-compartir">📤 Compartir</button></div>`;
   box.querySelector(".cq-compartir").addEventListener("click", () => compartirCuadre(fecha));
+  box.querySelector(".cq-guardar").addEventListener("click", () => guardarEnFinanzas(fecha));
   const det = box.querySelector(".cq-gdet");
   const car = box.querySelector(".cq-gcar");
   box.querySelector(".cq-gtoggle").addEventListener("click", () => {
@@ -590,6 +612,73 @@ function compartirCuadre(fecha) {
   } else {
     window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(texto), "_blank");
   }
+}
+// Convierte "$-50.000" → -50000 (conserva el signo)
+function soloNum(s) { const n = String(s).replace(/[^\d-]/g, ""); return Number(n) || 0; }
+// Guarda el cierre del día (lo que está en el cuadre) en la pestaña Finanzas de la hoja
+async function guardarEnFinanzas(fecha) {
+  const box = document.querySelector('.cuadre[data-fecha="' + fecha + '"]'); if (!box) return;
+  recalcCuadre(fecha);
+  if (box.querySelector(".cq-n").textContent === "0") { toast("Marca primero los servicios del día ☑️"); return; }
+  const datos = {
+    fecha: fecha, dia: fechaLarga(fecha),
+    servicios: soloNum(box.querySelector(".cq-serv").textContent),
+    gastos: soloNum(box.querySelector(".cq-gtot").textContent),
+    detalle: box.querySelector(".cq-gresumen").textContent,
+    neto: soloNum(box.querySelector(".cq-neto").textContent),
+    conductor: soloNum(box.querySelector(".cq-cond").textContent),
+    propietario: soloNum(box.querySelector(".cq-gan").textContent),
+  };
+  const r = await accion({ action: "fin-guardar", datos: JSON.stringify(datos) }, "💾 Guardado en Finanzas");
+  if (r && r.ok) {
+    if (FIN === null) FIN = [];
+    FIN = FIN.filter((x) => x.fecha !== fecha);
+    FIN.push({ fecha: fecha, dia: datos.dia, servicios: datos.servicios, gastos: datos.gastos, detalle: datos.detalle, neto: datos.neto, conductor: datos.conductor, propietario: datos.propietario });
+    FIN.sort((a, b) => b.fecha.localeCompare(a.fecha));
+  }
+}
+// Carga los cierres guardados desde la hoja
+async function cargarFinanzas() {
+  FIN_CARGANDO = true;
+  try { const r = await jsonp({ api: "finanzas", clave: clave() }); FIN = (r && r.ok) ? (r.filas || []) : []; }
+  catch (e) { FIN = []; }
+  FIN_CARGANDO = false;
+  if (VISTA === "finanzas") render();
+}
+// Vista Finanzas: un cierre por día + totales acumulados (solo administrador)
+function renderFinanzas(box) {
+  if (!ADMIN) { box.innerHTML = '<p class="vacio">Sección solo para el administrador.</p>'; return; }
+  if (FIN === null) { if (!FIN_CARGANDO) cargarFinanzas(); box.innerHTML = '<p class="vacio">Cargando finanzas…</p>'; return; }
+  if (!FIN.length) {
+    box.innerHTML = '<p class="vacio">Aún no has guardado ningún cierre.<br><br>Ve a <b>📅 Agenda</b>, marca los servicios de un día, revisa el cuadre y toca <b>💾 Guardar en Finanzas</b>.</p>';
+    return;
+  }
+  const t = FIN.reduce((a, d) => ({ serv: a.serv + d.servicios, gas: a.gas + d.gastos, neto: a.neto + d.neto, cond: a.cond + d.conductor, prop: a.prop + d.propietario }), { serv: 0, gas: 0, neto: 0, cond: 0, prop: 0 });
+  let html = `<div class="fin-tot">
+      <div class="fin-tt">💼 Totales acumulados <small>${FIN.length} día${FIN.length > 1 ? "s" : ""}</small></div>
+      <div class="fin-r"><span>Servicios</span><b>$${num(t.serv)}</b></div>
+      <div class="fin-r"><span>Gastos</span><b>−$${num(t.gas)}</b></div>
+      <div class="fin-r neto"><span>Queda</span><b>$${num(t.neto)}</b></div>
+      <div class="fin-r"><span>Conductor (30%)</span><b>$${num(t.cond)}</b></div>
+      <div class="fin-r prop"><span>Tu ganancia (70%)</span><b>$${num(t.prop)}</b></div>
+    </div>`;
+  FIN.forEach((d) => {
+    html += `<div class="fin-card">
+      <div class="fin-f"><span>${esc(fechaLarga(d.fecha))}</span><button type="button" class="fin-del" data-fecha="${d.fecha}" aria-label="Quitar">🗑️</button></div>
+      <div class="fin-r"><span>Servicios</span><b>$${num(d.servicios)}</b></div>
+      <div class="fin-r"><span>Gastos</span><b>−$${num(d.gastos)}</b></div>
+      ${d.detalle ? `<div class="fin-det">🧾 ${esc(d.detalle)}</div>` : ""}
+      <div class="fin-r neto"><span>Queda</span><b>$${num(d.neto)}</b></div>
+      <div class="fin-r"><span>Conductor (30%)</span><b>$${num(d.conductor)}</b></div>
+      <div class="fin-r prop"><span>Tú (70%)</span><b>$${num(d.propietario)}</b></div>
+    </div>`;
+  });
+  box.innerHTML = html;
+  box.querySelectorAll(".fin-del").forEach((btn) => btn.addEventListener("click", async () => {
+    if (!confirm("¿Quitar el cierre del " + btn.dataset.fecha + "?\n(No borra los servicios, solo este registro de finanzas.)")) return;
+    const r = await accion({ action: "fin-eliminar", fecha: btn.dataset.fecha }, "Cierre eliminado");
+    if (r && r.ok) { FIN = FIN.filter((x) => x.fecha !== btn.dataset.fecha); render(); }
+  }));
 }
 
 // Vista Análisis: patrones de días, horas, meses, municipios y modalidad (incluye archivadas)
