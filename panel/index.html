@@ -372,7 +372,6 @@ $("filtros").addEventListener("click", (e) => {
 $("vista").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   VISTA = b.dataset.v;
-  BUSQUEDA = ""; $("buscar").value = ""; $("bsLimpiar").hidden = true; // salir de la búsqueda al cambiar de vista
   [...$("vista").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
   $("filtros").style.display = (VISTA === "lista") ? "flex" : "none";
   render();
@@ -380,6 +379,7 @@ $("vista").addEventListener("click", (e) => {
 // Tocar la casilla "Para hoy" abre la lista con los servicios de hoy
 $("stats").addEventListener("click", (e) => {
   const b = e.target.closest("[data-go]"); if (!b) return;
+  BUSQUEDA = ""; $("buscar").value = ""; $("bsLimpiar").hidden = true;
   VISTA = "lista"; FILTRO = b.dataset.go;
   [...$("vista").children].forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === "lista")));
   [...$("filtros").children].forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.f === FILTRO)));
@@ -545,10 +545,15 @@ function textoBuscable(d) {
   ];
   return normaliza(partes.filter(Boolean).join(" ")) + " " + String(d.celular || "").replace(/\D/g, "");
 }
+// Filtra una lista de servicios por lo que haya en el buscador (si está vacío, devuelve todo)
+function filtrarPorBusqueda(lista) {
+  const q = BUSQUEDA.trim(); if (!q) return lista;
+  const terms = normaliza(q).split(/\s+/).filter(Boolean);
+  return lista.filter((d) => { const h = textoBuscable(d); return terms.every((t) => h.includes(t)); });
+}
 // Vista de resultados de búsqueda: busca en TODOS los servicios (hoy, pasados, pendientes y archivados)
 function renderBusqueda(box, q) {
-  const terms = normaliza(q).split(/\s+/).filter(Boolean);
-  const res = DATOS.filter((d) => { const h = textoBuscable(d); return terms.every((t) => h.includes(t)); });
+  const res = filtrarPorBusqueda(DATOS);
   const info = document.createElement("div");
   info.className = "buscar-info";
   info.innerHTML = res.length
@@ -566,12 +571,14 @@ function render() {
     `<button type="button" class="stat stat-btn" data-go="hoy"><b>${hoy}</b><span>Para hoy ›</span></button>`;
 
   const box = $("lista"); box.innerHTML = "";
-  // Si hay texto en el buscador, manda la búsqueda (sobre todos los servicios)
-  if (BUSQUEDA.trim()) { $("filtros").style.display = "none"; return renderBusqueda(box, BUSQUEDA.trim()); }
-  if (VISTA === "lista") $("filtros").style.display = "flex";
-  if (VISTA === "finanzas") return renderFinanzas(box);
-  if (VISTA === "analisis") return renderAnalisis(box);
-  if (VISTA === "agenda") return renderAgenda(box);
+  const q = BUSQUEDA.trim();
+  // El buscador funciona DENTRO de la vista actual (Lista, Agenda y Finanzas).
+  $("filtros").style.display = (!q && VISTA === "lista") ? "flex" : "none";
+  if (VISTA === "finanzas") return renderFinanzas(box);           // filtra los cierres internamente
+  if (VISTA === "agenda") return renderAgenda(box);               // filtra la agenda internamente
+  if (VISTA === "analisis") return q ? renderBusqueda(box, q) : renderAnalisis(box);
+  // Vista Lista
+  if (q) return renderBusqueda(box, q);
   const lista = DATOS.filter(pasaFiltro);
   if (!lista.length) { box.innerHTML = '<p class="vacio">No hay solicitudes en este filtro.</p>'; return; }
   if (FILTRO === "archivadas") return renderPorDia(box, lista);
@@ -607,8 +614,14 @@ function renderPorDia(box, lista) {
 // Vista Agenda: servicios por día. HOY primero. Los pendientes en orden de hora;
 // al marcar "✅ Realizado" el servicio pasa abajo (realizados) y se suma en el cuadre del día.
 function renderAgenda(box) {
-  const conFecha = DATOS.filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha || "")) && !archivada(d));
-  if (!conFecha.length) { box.innerHTML = '<p class="vacio">No hay servicios con fecha.</p>'; return; }
+  const q = BUSQUEDA.trim();
+  const conFecha = filtrarPorBusqueda(DATOS).filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha || "")) && !archivada(d));
+  if (q) {
+    const info = document.createElement("div"); info.className = "buscar-info";
+    info.innerHTML = conFecha.length ? `<b>${conFecha.length}</b> en la agenda para “${esc(q)}”` : `Sin servicios con fecha para “${esc(q)}”.`;
+    box.appendChild(info);
+  }
+  if (!conFecha.length) { if (!q) box.innerHTML = '<p class="vacio">No hay servicios con fecha.</p>'; return; }
   conFecha.sort((a, b) => (a.fecha + (a.hora || "")).localeCompare(b.fecha + (b.hora || "")));
   // Agrupar por día
   const dias = [];
@@ -804,8 +817,19 @@ function renderFinanzas(box) {
       <button type="button" data-libro="mias" aria-pressed="${FIN_LIBRO === "mias"}">🙋 Mis finanzas</button>
       <button type="button" data-libro="general" aria-pressed="${FIN_LIBRO === "general"}">🏢 Finanzas general</button>
     </div>`;
-  const filas = FIN.filter((d) => (d.libro || "general") === FIN_LIBRO);
+  let filas = FIN.filter((d) => (d.libro || "general") === FIN_LIBRO);
   const nombreLibro = FIN_LIBRO === "mias" ? "Mis finanzas" : "Finanzas general";
+  // Buscador dentro de Finanzas: filtra los cierres por fecha o día
+  const q = BUSQUEDA.trim();
+  if (q) {
+    const terms = normaliza(q).split(/\s+/).filter(Boolean);
+    filas = filas.filter((d) => { const h = normaliza([d.fecha, fechaBonita(d.fecha), fechaLarga(d.fecha)].join(" ")); return terms.every((t) => h.includes(t)); });
+    if (!filas.length) {
+      box.innerHTML = sel + '<p class="vacio">Sin cierres en <b>' + nombreLibro + '</b> para “' + esc(q) + '”.</p>';
+      cablearFinSel(box);
+      return;
+    }
+  }
   if (!filas.length) {
     box.innerHTML = sel + '<p class="vacio">Aún no hay cierres en <b>' + nombreLibro + '</b>.<br><br>Ve a <b>📅 Agenda</b>, marca los servicios como <b>✅ Realizado</b>, revisa el cuadre del día y toca <b>💾 ' + nombreLibro + '</b>.</p>';
     cablearFinSel(box);
