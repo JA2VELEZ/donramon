@@ -64,6 +64,8 @@ header.brand { display: flex; flex-direction: column; align-items: center; text-
 .brand h1 { font-size: 1.25rem; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
 .brand p { margin: 0; color: var(--muted); font-size: 0.875rem; }
 .intro { margin: 0 0 4px; color: var(--muted); font-size: 0.95rem; text-align: center; }
+.promo { display: block; margin: 6px 0 2px; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.promo img { display: block; width: 100%; height: auto; }
 
 h2 { font-size: 1.05rem; font-weight: 700; margin: 14px 0 0; display: flex; align-items: center; gap: 8px; }
 h2 small { font-weight: 500; color: var(--muted); font-size: 0.8rem; }
@@ -253,6 +255,11 @@ dialog.lightbox img { max-width: calc(100vw - 24px); max-height: calc(100dvh - 9
       <p id="cfgEslogan"></p>
     </div>
   </header>
+
+  <a class="promo" href="fotos/servicios.jpg" target="_blank" rel="noopener" aria-label="Ver todos nuestros servicios">
+    <img src="fotos/servicios.jpg" alt="Servicios de Transportes Don Ramón: transporte y logística, servicio ejecutivo, transporte de pasajeros y de mercancías" width="1195" height="1600">
+  </a>
+
   <p class="intro" id="cfgIntro"></p>
 
   <section class="gallery" id="cfgGaleria" aria-label="Fotos de nuestro vehículo">
