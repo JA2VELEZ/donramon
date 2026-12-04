@@ -1033,8 +1033,14 @@ function crearCard(d) {
       cart.querySelectorAll(".cs-b").forEach((b) => b.addEventListener("click", async () => {
         const nueva = b.dataset.c;
         if (nueva === carteraDe(d)) return;
-        const r = await accion({ action: "cartera", id: d.id, valor: nueva }, "💼 A " + nombreCartera(nueva));
-        if (r && r.ok) { d.cartera = nueva; render(); }
+        // 1) Se suma YA en la liquidación del día (no espera a la hoja)
+        d.cartera = nueva; render();
+        toast("💼 " + d.codigo + " → " + nombreCartera(nueva));
+        // 2) Intenta guardarlo en la hoja (si el Apps Script ya está publicado)
+        try {
+          const r = await jsonp(Object.assign({ clave: clave() }, { action: "cartera", id: d.id, valor: nueva }));
+          if (!(r && r.ok)) toast("⚠️ Se sumó aquí, pero la hoja aún no guarda el vehículo. Hay que publicar el Apps Script.");
+        } catch (e) { toast("⚠️ Se sumó aquí; sin conexión para guardarlo en la hoja."); }
       }));
       acc.parentNode.insertBefore(cart, acc);
     }
