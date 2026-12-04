@@ -175,6 +175,9 @@ dialog#modalAgregar::backdrop { background: rgba(0,0,0,.7); }
 /* Selector de cartera en la tarjeta */
 .cartera-sel { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .cartera-sel .cs-lbl { color: var(--muted); font-weight: 700; font-size: .82rem; }
+.cartera-sel.falta { background: #3a0e0e; border: 1px solid #a33; border-radius: 12px; padding: 8px 10px; }
+.cartera-sel.falta .cs-lbl { color: #ff8a8a; }
+.cartera-sel.falta .cs-b { border-color: #e66; }
 .cs-b { background: var(--card2); color: var(--fg); border: 2px solid var(--line); border-radius: 999px; font: inherit; font-weight: 700; font-size: .82rem; padding: 7px 12px; cursor: pointer; }
 .cs-b[aria-pressed="true"] { background: var(--accent); color: var(--ink); border-color: var(--accent); }
 .cs-b[data-c="mias"][aria-pressed="true"] { background: #4aa3ff; color: #06233f; border-color: #4aa3ff; }
@@ -1021,9 +1024,10 @@ function crearCard(d) {
     // Cartera: a qué libro de finanzas va este servicio (solo administrador)
     if (ADMIN) {
       const cart = document.createElement("div");
-      cart.className = "cartera-sel";
+      const faltaVeh = realizado(d) && carteraDe(d) === "";
+      cart.className = "cartera-sel" + (faltaVeh ? " falta" : "");
       const c = carteraDe(d);
-      cart.innerHTML = `<span class="cs-lbl">💼 ¿De qué vehículo es?</span>` +
+      cart.innerHTML = `<span class="cs-lbl">${faltaVeh ? "⚠️ Elige el vehículo 👇" : "💼 ¿De qué vehículo es?"}</span>` +
         `<button type="button" class="cs-b" data-c="mias" aria-pressed="${c === "mias"}">${EMOJI_MIAS} ${LBL_MIAS}</button>` +
         `<button type="button" class="cs-b" data-c="general" aria-pressed="${c === "general"}">${EMOJI_GEN} ${LBL_GEN}</button>`;
       cart.querySelectorAll(".cs-b").forEach((b) => b.addEventListener("click", async () => {
