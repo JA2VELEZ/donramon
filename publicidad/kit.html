@@ -1,0 +1,315 @@
+<title>Kit de Publicidad Don Ramón</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: página de referencia tipo "brief" — bloques apilados, acento lima sobre neutros cálidos */
+:root {
+  --bg: #f6f6f1; --surface: #ffffff; --surface2: #ecece4; --fg: #1b1c17; --muted: #5f6154;
+  --line: #d9dacf; --accent: #3f7d1e; --accent-ink: #ffffff; --lime: #c3f21f; --ink: #141414;
+  --wa: #1f9e52; --warn: #b8541a;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --disp: "Space Grotesk", "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14150f; --surface: #1d1e17; --surface2: #262720; --fg: #f1f1e8; --muted: #a4a697;
+    --line: #333428; --accent: #c3f21f; --accent-ink: #141414; --lime: #c3f21f; --ink: #141414;
+    --wa: #25d366; --warn: #ff9e5e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14150f; --surface: #1d1e17; --surface2: #262720; --fg: #f1f1e8; --muted: #a4a697;
+  --line: #333428; --accent: #c3f21f; --accent-ink: #141414; --lime: #c3f21f; --ink: #141414;
+  --wa: #25d366; --warn: #ff9e5e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.5; }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left,0px)); padding-right: max(16px, env(safe-area-inset-right,0px)); }
+h1, h2, h3 { font-family: var(--disp); text-wrap: balance; line-height: 1.15; margin: 0; }
+p { margin: 0; }
+small { color: var(--muted); }
+
+/* Hero */
+.hero { background: linear-gradient(135deg, #223a10, #0e1908); color: #f1f1e8; margin-top: calc(-1 * env(safe-area-inset-top,0px)); padding-top: calc(env(safe-area-inset-top,0px) + 2.4rem); padding-bottom: 2.4rem; }
+.hero .wrap { display: flex; flex-direction: column; gap: 12px; }
+.hero .badge { align-self: flex-start; background: var(--lime); color: var(--ink); font-weight: 800; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; }
+.hero h1 { font-size: clamp(1.8rem, 6vw, 2.8rem); font-weight: 800; }
+.hero h1 b { color: var(--lime); }
+.hero p { color: #cdd3c2; max-width: 46ch; }
+.hero .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.hero .meta span { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 5px 12px; font-size: .8rem; font-weight: 600; }
+
+section { padding-block: 26px; }
+.eyebrow { font-family: var(--disp); text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+h2 { font-size: 1.35rem; font-weight: 800; margin-bottom: 4px; }
+.lead { color: var(--muted); margin-bottom: 16px; max-width: 60ch; }
+
+/* Tarjetas de texto para copiar */
+.ad { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.ad-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ad-head h3 { font-size: 1rem; font-weight: 800; }
+.ad-tag { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); background: var(--surface2); padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.ad pre { white-space: pre-wrap; font-family: var(--font); font-size: .92rem; margin: 0; color: var(--fg); background: var(--surface2); border-radius: 12px; padding: 13px; }
+.copia { align-self: flex-start; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px; font: inherit; font-weight: 700; font-size: .85rem; padding: 9px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+.copia.ok { background: var(--wa); color: #fff; }
+.foto-nota { font-size: .82rem; color: var(--muted); display: flex; gap: 7px; align-items: flex-start; }
+.foto-nota b { color: var(--fg); }
+
+/* Listas de info */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.card h3 { font-size: .98rem; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.card li { font-size: .9rem; }
+.card li b { font-weight: 700; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { background: var(--surface2); border-radius: 999px; padding: 5px 11px; font-size: .82rem; font-weight: 600; }
+
+/* Presupuesto */
+.money { display: flex; flex-direction: column; gap: 10px; }
+.money-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.money-row:last-child { border-bottom: 0; }
+.money-row b { font-family: var(--disp); font-size: 1.15rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.money-row span { font-size: .9rem; }
+
+/* Pasos */
+.steps { counter-reset: s; display: flex; flex-direction: column; gap: 12px; }
+.step { display: flex; gap: 12px; align-items: flex-start; }
+.step::before { counter-increment: s; content: counter(s); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-family: var(--disp); font-weight: 800; display: grid; place-items: center; font-size: .9rem; }
+.step p { font-size: .9rem; }
+.step b { font-weight: 700; }
+
+.nota { background: var(--surface2); border-left: 3px solid var(--warn); border-radius: 10px; padding: 12px 14px; font-size: .86rem; color: var(--fg); margin-top: 14px; }
+.foot { border-top: 1px solid var(--line); margin-top: 10px; padding-block: 22px 40px; color: var(--muted); font-size: .85rem; text-align: center; }
+.foot b { color: var(--fg); }
+a { color: var(--accent); }
+</style>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="badge">Campaña Facebook + Instagram</span>
+    <h1>Servicio <b>ejecutivo</b> de transporte y acarreos</h1>
+    <p>Camioneta de lujo para mover lo que necesites — con puntualidad, cuidado y presentación. Medellín, Valle de Aburrá y todo el Oriente antioqueño.</p>
+    <div class="meta">
+      <span>🚚 Trasteos y mudanzas</span>
+      <span>🧊 Neveras y lavadoras</span>
+      <span>📦 Mercancía</span>
+      <span>📍 Oriente antioqueño</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section>
+    <div class="eyebrow">Cómo posicionar la marca</div>
+    <h2>La idea de la campaña</h2>
+    <p class="lead">Transportes Don Ramón pasa de ser "un camión más" a ofrecer un <b>servicio ejecutivo</b>: una camioneta de lujo, atención seria y cobertura amplia. Hablamos a quien valora puntualidad y buen trato, no solo el precio más bajo.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>✅ Qué ofrecemos</h3>
+        <ul>
+          <li>Trasteos y mudanzas</li>
+          <li>Neveras, lavadoras y electrodomésticos</li>
+          <li>Artículos pequeños y pequeños elementos</li>
+          <li>Transporte de mercancía</li>
+          <li>Servicio ejecutivo, puntual y cuidadoso</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>📍 Dónde cubrimos</h3>
+        <div class="pills">
+          <span class="pill">Medellín</span><span class="pill">Valle de Aburrá</span><span class="pill">Rionegro</span><span class="pill">La Ceja</span><span class="pill">Marinilla</span><span class="pill">El Carmen</span><span class="pill">Guarne</span><span class="pill">El Santuario</span><span class="pill">El Retiro</span><span class="pill">La Unión</span><span class="pill">Guatapé</span><span class="pill">El Peñol</span><span class="pill">Oriente antioqueño</span><span class="pill">y municipios cercanos</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Listos para copiar y pegar</div>
+    <h2>Textos de los anuncios</h2>
+    <p class="lead">Toca <b>Copiar</b> y pégalo en tu publicación o anuncio. Cada uno indica qué foto le queda mejor.</p>
+
+    <div class="ad">
+      <div class="ad-head"><h3>1. Lanzamiento — Servicio ejecutivo</h3><span class="ad-tag">Principal</span></div>
+      <pre id="ad1">🚚✨ SERVICIO EJECUTIVO DE TRANSPORTE
+Transportes Don Ramón
+
+Movemos lo que necesites con la seriedad, el cuidado y la puntualidad que mereces. Camioneta de lujo, atención de primera. 💪
+
+✅ Trasteos y mudanzas
+✅ Neveras, lavadoras y electrodomésticos
+✅ Artículos pequeños y pequeños elementos
+✅ Transporte de mercancía
+
+📍 Medellín, Valle de Aburrá y todo el Oriente antioqueño.
+📲 Cotiza en 1 minuto: 324 677 9520
+
+#Trasteos #Acarreos #Mudanzas #OrienteAntioqueño #Rionegro #Medellín #TransporteEjecutivo</pre>
+      <button class="copia" data-t="ad1">📋 Copiar texto</button>
+      <p class="foto-nota">📷 <span><b>Foto ideal:</b> la camioneta de lujo completa, limpia y bien presentada, de frente o 3/4, con buena luz.</span></p>
+    </div>
+
+    <div class="ad">
+      <div class="ad-head"><h3>2. Electrodomésticos</h3><span class="ad-tag">Neveras · lavadoras</span></div>
+      <pre id="ad2">🧊🧺 ¿Compraste nevera o lavadora y no sabes cómo llevarla?
+
+Nosotros la transportamos SEGURA hasta tu casa, con todo el cuidado. 🙌
+
+🚚 Camioneta de lujo · servicio ejecutivo
+📦 También artículos pequeños y mercancía
+📍 Oriente antioqueño y municipios cercanos
+
+Escríbenos y cotiza gratis 👉 324 677 9520
+
+#Neveras #Lavadoras #Electrodomésticos #Acarreos #Rionegro #OrienteAntioqueño</pre>
+      <button class="copia" data-t="ad2">📋 Copiar texto</button>
+      <p class="foto-nota">📷 <span><b>Foto ideal:</b> la camioneta con una nevera o lavadora bien asegurada en el platón, o cargándola con cuidado.</span></p>
+    </div>
+
+    <div class="ad">
+      <div class="ad-head"><h3>3. Trasteos y mudanzas</h3><span class="ad-tag">Hogar</span></div>
+      <pre id="ad3">📦🏠 ¿Te vas a trastear?
+
+Deja tu mudanza en manos de expertos. Cuidamos cada cosa como si fuera nuestra. 💚
+
+✅ Trasteos de casa o apartamento
+✅ Servicio ejecutivo, puntual y cuidadoso
+✅ Camioneta de lujo
+
+📍 Medellín, Oriente antioqueño y municipios cercanos.
+📲 Cotiza fácil en 1 minuto: 324 677 9520
+
+#Trasteos #Mudanzas #Rionegro #LaCeja #Marinilla #OrienteAntioqueño</pre>
+      <button class="copia" data-t="ad3">📋 Copiar texto</button>
+      <p class="foto-nota">📷 <span><b>Foto ideal:</b> la camioneta cargada con muebles/cajas bien organizados, o tú (o el conductor) con buena presentación junto al vehículo.</span></p>
+    </div>
+
+    <div class="ad">
+      <div class="ad-head"><h3>4. Mercancía y negocios</h3><span class="ad-tag">Empresas</span></div>
+      <pre id="ad4">🏢📦 ¿Tu negocio necesita mover mercancía?
+
+Transporte confiable y puntual para tus productos, pedidos y materiales. ✅
+
+🚚 Camioneta de lujo con platón
+⏱️ Servicio ejecutivo y cumplido
+📍 Oriente antioqueño y municipios cercanos
+
+Cotiza tu transporte 👉 324 677 9520
+
+#TransporteDeMercancía #Logística #Negocios #Rionegro #OrienteAntioqueño</pre>
+      <button class="copia" data-t="ad4">📋 Copiar texto</button>
+      <p class="foto-nota">📷 <span><b>Foto ideal:</b> la camioneta con mercancía/cajas o material (ej. de construcción) en el platón, ordenado.</span></p>
+    </div>
+
+    <div class="ad">
+      <div class="ad-head"><h3>5. Cobertura Oriente antioqueño</h3><span class="ad-tag">Cobertura</span></div>
+      <pre id="ad5">🗺️ ¡Llegamos a todo el Oriente antioqueño!
+
+Rionegro, La Ceja, Marinilla, El Carmen, Guarne, El Santuario, El Retiro, La Unión, Guatapé, El Peñol y municipios cercanos. 📍
+
+🚚 Servicio ejecutivo de transporte y acarreos
+🧊 Neveras · 🧺 lavadoras · 📦 mercancía · 🏠 trasteos
+
+Estés donde estés, te movemos. 📲 324 677 9520
+
+#OrienteAntioqueño #Rionegro #Acarreos #Trasteos #Antioquia</pre>
+      <button class="copia" data-t="ad5">📋 Copiar texto</button>
+      <p class="foto-nota">📷 <span><b>Foto ideal:</b> la camioneta en una vía/paisaje del Oriente (verde, montañas) o un mapa de la zona con el logo.</span></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Para Reels e Historias</div>
+    <h2>Ideas de video cortos</h2>
+    <div class="grid">
+      <div class="card"><h3>🎬 Antes / después</h3><ul><li>Casa llena de cajas → casa entregada y organizada.</li><li>Texto: "Tu trasteo sin estrés 💚".</li></ul></div>
+      <div class="card"><h3>📦 Cómo aseguramos la carga</h3><ul><li>Muestra cómo amarras y proteges una nevera.</li><li>Genera confianza: "Así cuidamos tus cosas".</li></ul></div>
+      <div class="card"><h3>🚚 Un día de trabajo</h3><ul><li>Clips cortos: cargar, viajar por el Oriente, entregar.</li><li>Música animada + tu número grande al final.</li></ul></div>
+      <div class="card"><h3>⭐ Testimonio</h3><ul><li>Un cliente contento diciendo gracias (10 seg).</li><li>Nada vende más que un cliente real.</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Cómo configurar el anuncio</div>
+    <h2>Segmentación (a quién mostrarlo)</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>🎯 Objetivo</h3>
+        <ul>
+          <li><b>Mensajes de WhatsApp</b> (lo mejor para ti): el cliente escribe directo.</li>
+          <li>O <b>Tráfico</b> → a tu formulario.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>📍 Ubicaciones</h3>
+        <ul>
+          <li>Rionegro, La Ceja, Marinilla, El Carmen, Guarne, El Santuario, El Retiro, La Unión, Guatapé, El Peñol.</li>
+          <li>Medellín y Valle de Aburrá.</li>
+          <li>Radio de <b>+15 km</b> alrededor de cada uno.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>👥 Público</h3>
+        <ul>
+          <li>Edad: <b>25 a 60 años</b>.</li>
+          <li>Género: todos.</li>
+          <li>Idioma: español.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>💡 Intereses</h3>
+        <div class="pills">
+          <span class="pill">Mudanza</span><span class="pill">Bienes raíces</span><span class="pill">Hogar</span><span class="pill">Fincas</span><span class="pill">Electrodomésticos</span><span class="pill">Compraventa</span><span class="pill">Marketplace</span><span class="pill">Pymes</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Cuánto invertir</div>
+    <h2>Presupuesto sugerido</h2>
+    <p class="lead">Empieza con poco, mide qué anuncio trae más clientes y súbele a ese. En pesos colombianos.</p>
+    <div class="card money">
+      <div class="money-row"><span>Prueba inicial (por día)</span><b>$10.000 – $20.000</b></div>
+      <div class="money-row"><span>Duración de la prueba</span><b>4 a 5 días</b></div>
+      <div class="money-row"><span>Inversión total de prueba</span><b>$60.000 – $100.000</b></div>
+      <div class="money-row"><span>Cuando ya sepas qué funciona</span><b>súbele al ganador</b></div>
+    </div>
+    <p class="nota">💡 <b>Consejo:</b> corre 2 o 3 anuncios distintos con poco presupuesto. A los 3–4 días, apaga los que no funcionan y deja solo el que más mensajes te trae.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Qué necesito de ti</div>
+    <h2>Para armar las imágenes finales</h2>
+    <div class="steps">
+      <div class="step"><p><b>Envíame las fotos</b> de la camioneta: de frente, de lado, el platón, y alguna cargando (nevera, cajas, mercancía).</p></div>
+      <div class="step"><p>Si tienes, una foto <b>tuya o del conductor</b> bien presentado junto al vehículo (da confianza).</p></div>
+      <div class="step"><p>Con eso te <b>diseño las piezas gráficas</b> (los avisos con texto encima, listos para publicar).</p></div>
+      <div class="step"><p>Me confirmas el <b>presupuesto</b> que quieres probar y lo dejamos todo listo.</p></div>
+    </div>
+    <p class="nota">📸 <b>Tip para las fotos:</b> tómalas de día, con el vehículo limpio, el fondo despejado y en horizontal (para Facebook) y vertical (para Historias/Reels).</p>
+  </section>
+
+  <div class="foot">
+    <p><b>Transportes Don Ramón</b> · Servicio ejecutivo de transporte y acarreos<br>
+    📲 WhatsApp 324 677 9520 · 🌐 ja2velez.github.io/donramon</p>
+  </div>
+</main>
+
+<script>
+document.querySelectorAll(".copia").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const txt = document.getElementById(btn.dataset.t).textContent;
+    const ok = () => { const o = btn.textContent; btn.textContent = "✅ ¡Copiado!"; btn.classList.add("ok"); setTimeout(() => { btn.textContent = o; btn.classList.remove("ok"); }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(ok).catch(() => seleccionar(btn.dataset.t, ok));
+    } else { seleccionar(btn.dataset.t, ok); }
+  });
+});
+function seleccionar(id, ok) {
+  const el = document.getElementById(id); const r = document.createRange(); r.selectNodeContents(el);
+  const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  try { document.execCommand("copy"); ok && ok(); } catch (e) {}
+}
+</script>
