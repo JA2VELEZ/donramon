@@ -371,7 +371,12 @@ $("stats").addEventListener("click", (e) => {
 });
 
 // ---- Utilidades ----
-const hoyISO = () => new Date().toISOString().slice(0, 10);
+// Fecha de HOY en hora de Colombia (UTC−5). Antes usaba UTC y por eso, después
+// de las 7 p.m., la app ya creía que era el día siguiente y "borraba" la agenda del día.
+const hoyISO = () => {
+  try { return new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" }); }
+  catch (_) { return new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10); }
+};
 const num = (n) => (Number(n) || 0).toLocaleString("es-CO");
 function waNum(cel) { let n = String(cel || "").replace(/\D/g, ""); if (n.length === 10) n = "57" + n; return n; }
 function lugar(d, p) { return [d[p + "_barrio"], d[p + "_municipio"]].filter(Boolean).join(", ") || d[p + "_direccion"] || "según mapa"; }
@@ -511,7 +516,34 @@ function render() {
   if (VISTA === "agenda") return renderAgenda(box);
   const lista = DATOS.filter(pasaFiltro);
   if (!lista.length) { box.innerHTML = '<p class="vacio">No hay solicitudes en este filtro.</p>'; return; }
+  if (FILTRO === "archivadas") return renderPorDia(box, lista);
   lista.forEach((d) => box.appendChild(crearCard(d)));
+}
+
+// Muestra una lista de servicios agrupada por día (fecha del trasteo), más recientes primero.
+// Se usa para las Archivadas; las que no tienen fecha van al final en "Sin fecha".
+function renderPorDia(box, lista) {
+  const grupos = {}; const sinFecha = [];
+  lista.forEach((d) => {
+    const f = String(d.fecha || "").match(/^\d{4}-\d{2}-\d{2}/);
+    if (f) (grupos[f[0]] = grupos[f[0]] || []).push(d); else sinFecha.push(d);
+  });
+  const fechas = Object.keys(grupos).sort((a, b) => b.localeCompare(a)); // más reciente primero
+  fechas.forEach((fecha) => {
+    const items = grupos[fecha].sort((a, b) => String(a.hora || "").localeCompare(String(b.hora || "")));
+    const h = document.createElement("div");
+    h.className = "dia-head";
+    h.innerHTML = fechaLarga(fecha) + ` <small>${items.length} servicio${items.length === 1 ? "" : "s"}</small>`;
+    box.appendChild(h);
+    items.forEach((d) => box.appendChild(crearCard(d)));
+  });
+  if (sinFecha.length) {
+    const h = document.createElement("div");
+    h.className = "dia-head";
+    h.innerHTML = `Sin fecha <small>${sinFecha.length} servicio${sinFecha.length === 1 ? "" : "s"}</small>`;
+    box.appendChild(h);
+    sinFecha.forEach((d) => box.appendChild(crearCard(d)));
+  }
 }
 
 // Vista Agenda: servicios por día. HOY primero. Los pendientes en orden de hora;
@@ -974,7 +1006,7 @@ function parseMensaje(txt) {
   d.nombre = get(/Nombres y apellidos:\s*(.+)/i) || get(/Nombre:\s*(.+)/i);
   d.celular = get(/Celular:\s*([\d +]+)/i).replace(/\D/g, "");
   // Fecha
-  if (/YA MISMO|⚡/i.test(t.match(/Fecha:.*/i) || "")) { d.ya_mismo = "Sí"; const n = new Date(); d.fecha = n.toISOString().slice(0,10); }
+  if (/YA MISMO|⚡/i.test(t.match(/Fecha:.*/i) || "")) { d.ya_mismo = "Sí"; d.fecha = hoyISO(); }
   else {
     d.ya_mismo = "No";
     const fm = t.match(/(\d{1,2}) de (\w+) de (\d{4})/i);
