@@ -62,8 +62,8 @@ const COLUMNAS = [
   ['externo_precio', 'Otro conductor - cobra'],
 ];
 
-// Columnas que llenas tú después de cotizar
-const COLUMNAS_TUYAS = ['Notas'];
+// Columnas que llenas tú después de cotizar (van al final; NO mueven los datos anteriores)
+const COLUMNAS_TUYAS = ['Notas', '✅ Realizado'];
 const columna = (clave) => COLUMNAS.findIndex(([c]) => c === clave) + 1;
 const COL_PRECIO = columna('precio');  // escribe aquí el valor
 const COL_ENVIAR = columna('enviar');  // enlace que abre WhatsApp con el mensaje para el cliente
@@ -75,6 +75,7 @@ const COL_ARCHIVADO = columna('archivado');
 const HOJA_FIN = 'Finanzas';
 const FIN_COLS = ['Fecha', 'Día', 'Servicios', 'Gastos', 'Conceptos de gastos', 'Queda (neto)', 'Conductor (30%)', 'Propietario (70%)', 'Guardado', 'Libro'];
 const COL_NOTAS = COLUMNAS.length + 1 + COLUMNAS_TUYAS.indexOf('Notas');  // 1ª columna tuya = Notas
+const COL_REALIZADO = COLUMNAS.length + 1 + COLUMNAS_TUYAS.indexOf('✅ Realizado');  // servicio ya realizado (Sí) → se suma en el cuadre del día
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -117,6 +118,7 @@ function doGet(e) {
     if (p.action === 'agendar') return jsonp(cb, agendarPorId(p.id));
     if (p.action === 'precio') return jsonp(cb, fijarValor(p.id, COL_PRECIO, Number(p.valor) || ''));
     if (p.action === 'acepto') return jsonp(cb, fijarValor(p.id, COL_ACEPTO, p.valor));
+    if (p.action === 'realizar') return jsonp(cb, fijarValor(p.id, COL_REALIZADO, (p.valor === 'No' || p.valor === '') ? '' : 'Sí'));
     if (p.action === 'eliminar') { if (!esAdmin) return jsonp(cb, { error: 'solo-admin' }); return jsonp(cb, eliminarPorId(p.id)); }
     if (p.action === 'editar') { if (!esAdmin) return jsonp(cb, { error: 'solo-admin' }); return jsonp(cb, editarPorId(p.id, p.datos)); }
     if (p.action === 'archivar') { if (!esAdmin) return jsonp(cb, { error: 'solo-admin' }); return jsonp(cb, fijarValor(p.id, COL_ARCHIVADO, (p.valor === 'No' || p.valor === '') ? '' : 'Sí')); }
@@ -145,6 +147,7 @@ function listarSolicitudes() {
     const d = { _fila: i + 2 };
     COLUMNAS.forEach(function (c, k) { d[c[0]] = fila[k]; });
     d.notas = fila[COL_NOTAS - 1] || '';
+    d.realizado = String(fila[COL_REALIZADO - 1] || '').trim();
     d.recibido = d.recibido ? Utilities.formatDate(new Date(d.recibido), 'America/Bogota', 'yyyy-MM-dd HH:mm') : '';
     if (d.fecha instanceof Date) d.fecha = Utilities.formatDate(d.fecha, 'America/Bogota', 'yyyy-MM-dd');
     if (d.hora instanceof Date) d.hora = Utilities.formatDate(d.hora, 'America/Bogota', 'HH:mm');

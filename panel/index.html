@@ -90,6 +90,12 @@ img { max-width: 100%; }
 .a-sec { background: var(--card2); color: var(--fg); }
 .a-env { background: #6b4bd6; color: #fff; }
 .a-full { grid-column: 1 / -1; }
+.a-real { background: #1e7a3a; color: #fff; grid-column: 1 / -1; }
+.a-real.deshacer { background: var(--card2); color: var(--ok); }
+.dia-head .hoy { display: inline-block; background: var(--accent); color: var(--ink); border-radius: 999px; padding: 2px 10px; font-size: .72rem; font-weight: 800; margin-left: 8px; vertical-align: middle; text-transform: none; }
+.sub-real { font-weight: 800; font-size: .88rem; color: var(--ok); margin: 8px 2px 0; display: flex; align-items: center; gap: 6px; }
+.card.realizado { border: 1px solid var(--ok); background: #14241a; }
+.card.realizado .cliente::after { content: " · ✅ realizado"; color: var(--ok); font-size: .8rem; font-weight: 700; }
 .chip.otro { background: #2a1f4d; color: #c9b8ff; }
 .aviso-otro { background: #241a3f; color: #c9b8ff; border-radius: 10px; padding: 8px 12px; font-size: .85rem; font-weight: 600; }
 .aviso-otro b { color: #fff; }
@@ -372,6 +378,7 @@ function lugar(d, p) { return [d[p + "_barrio"], d[p + "_municipio"]].filter(Boo
 function agendado(d) { return String(d.notas || "").indexOf("✅ Agendado") === 0; }
 function archivada(d) { return String(d.archivado || "").trim() === "Sí"; }
 function externoDe(d) { return String(d.externo || "").trim() === "Sí"; }
+function realizado(d) { return String(d.realizado || "").trim() === "Sí"; }
 // Análisis de agenda: cada servicio dura ~3 horas
 const DURACION_MIN = 180;
 function minHora(h) { const m = String(h || "").match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null; }
@@ -507,7 +514,8 @@ function render() {
   lista.forEach((d) => box.appendChild(crearCard(d)));
 }
 
-// Vista Agenda: servicios agrupados por día (fecha del trasteo), ordenados por fecha y hora
+// Vista Agenda: servicios por día. HOY primero. Los pendientes en orden de hora;
+// al marcar "✅ Realizado" el servicio pasa abajo (realizados) y se suma en el cuadre del día.
 function renderAgenda(box) {
   const conFecha = DATOS.filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha || "")) && !archivada(d));
   if (!conFecha.length) { box.innerHTML = '<p class="vacio">No hay servicios con fecha.</p>'; return; }
@@ -516,29 +524,55 @@ function renderAgenda(box) {
   const dias = [];
   const idx = {};
   conFecha.forEach((d) => { if (!(d.fecha in idx)) { idx[d.fecha] = dias.length; dias.push({ fecha: d.fecha, items: [] }); } dias[idx[d.fecha]].items.push(d); });
+  // Orden de días: HOY primero, luego los próximos (ascendente), luego los pasados (más reciente primero)
+  const t = hoyISO();
+  const rango = (f) => f === t ? 0 : (f > t ? 1 : 2);
+  dias.sort((a, b) => { const ra = rango(a.fecha), rb = rango(b.fecha); if (ra !== rb) return ra - rb; return ra === 2 ? b.fecha.localeCompare(a.fecha) : a.fecha.localeCompare(b.fecha); });
+
   dias.forEach((grupo) => {
+    const esHoy = grupo.fecha === t;
+    const pend = grupo.items.filter((d) => !realizado(d));   // en orden cronológico por hora
+    const real = grupo.items.filter((d) => realizado(d));    // ya realizados → pasan al cuadre
     const h = document.createElement("div");
     h.className = "dia-head";
-    const n = grupo.items.length;
     const ocup = ocupadoDelDia(grupo.fecha);
-    h.innerHTML = fechaLarga(grupo.fecha) + ` <small>${n} servicio${n > 1 ? "s" : ""}</small>` +
-      (ocup.length ? `<span class="ocupado">⏰ Ocupado: ${ocup.join(" · ")}</span>` : "");
+    h.innerHTML = fechaLarga(grupo.fecha) + (esHoy ? ' <span class="hoy">HOY</span>' : "")
+      + ` <small>${pend.length} pendiente${pend.length === 1 ? "" : "s"}${real.length ? " · " + real.length + " realizado" + (real.length === 1 ? "" : "s") : ""}</small>`
+      + (ocup.length ? `<span class="ocupado">⏰ Ocupado: ${ocup.join(" · ")}</span>` : "");
     box.appendChild(h);
-    grupo.items.forEach((d) => {
-      const card = crearCard(d);
-      // Chulo para incluir el servicio en el cuadre del día (solo admin)
-      if (ADMIN) {
-        const chk = document.createElement("input");
-        chk.type = "checkbox"; chk.className = "sel"; chk.title = "Incluir en el cuadre del día";
-        chk.dataset.fecha = grupo.fecha; chk.dataset.precio = Number(d.precio) || 0;
-        chk.addEventListener("change", () => recalcCuadre(grupo.fecha));
-        card.querySelector(".c-top").prepend(chk);
-      }
-      box.appendChild(card);
-    });
-    // Caja de cuadre del día (solo admin)
-    if (ADMIN) box.appendChild(crearCuadre(grupo.fecha));
+
+    // Pendientes (orden cronológico por hora)
+    pend.forEach((d) => box.appendChild(tarjetaAgenda(d)));
+
+    // Realizados (pasan a la casilla del día y se suman)
+    if (real.length) {
+      const sub = document.createElement("div");
+      sub.className = "sub-real";
+      sub.textContent = "✅ Realizados — se suman en el cuadre del día";
+      box.appendChild(sub);
+      real.forEach((d) => box.appendChild(tarjetaAgenda(d)));
+    }
+
+    // Caja de cuadre del día (solo admin) — suma automáticamente los realizados
+    if (ADMIN) { box.appendChild(crearCuadre(grupo.fecha)); recalcCuadre(grupo.fecha); }
   });
+}
+
+// Tarjeta de agenda = tarjeta normal + botón "✅ Realizado" (lo puede marcar también el conductor)
+function tarjetaAgenda(d) {
+  const card = crearCard(d);
+  if (realizado(d)) card.classList.add("realizado");
+  const acc = card.querySelector(".acciones");
+  const btn = document.createElement("button");
+  btn.className = "a-real" + (realizado(d) ? " deshacer" : "");
+  btn.textContent = realizado(d) ? "↩️ Quitar realizado" : "✅ Realizado";
+  btn.addEventListener("click", async () => {
+    const nuevo = realizado(d) ? "" : "Sí";
+    const r = await accion({ action: "realizar", id: d.id, valor: nuevo || "No" }, nuevo ? "✅ Realizado · sumado al día" : "Marca quitada");
+    if (r && r.ok) { d.realizado = nuevo; render(); }
+  });
+  acc.prepend(btn);
+  return card;
 }
 
 // Caja de cuentas del día: suma de servicios marcados − gastos → 30% conductor, 70% para ti
@@ -546,8 +580,8 @@ function crearCuadre(fecha) {
   const box = document.createElement("div");
   box.className = "cuadre"; box.dataset.fecha = fecha;
   box.innerHTML = `
-    <div class="cq-tit">🧮 Cuadre del día <small>marca con ☑️ los servicios de este día</small></div>
-    <div class="cq-row"><span>Servicios marcados</span><b class="cq-n">0</b></div>
+    <div class="cq-tit">🧮 Cuadre del día <small>suma los servicios marcados ✅ Realizado</small></div>
+    <div class="cq-row"><span>Servicios realizados</span><b class="cq-n">0</b></div>
     <div class="cq-row"><span>Total servicios</span><b class="cq-serv">$0</b></div>
     <button type="button" class="cq-gtoggle"><span class="cq-gcar">▸</span> <span>Gastos del día</span> <b class="cq-gtot">$0</b></button>
     <div class="cq-gdet" hidden>
@@ -591,8 +625,8 @@ function agregarGasto(box, enfocar) {
 function recalcCuadre(fecha) {
   const box = document.querySelector('.cuadre[data-fecha="' + fecha + '"]');
   if (!box) return;
-  const sel = [...document.querySelectorAll('.sel')].filter((c) => c.dataset.fecha === fecha && c.checked);
-  const serv = sel.reduce((t, c) => t + (Number(c.dataset.precio) || 0), 0);
+  const real = DATOS.filter((d) => (d.fecha || "") === fecha && !archivada(d) && realizado(d));
+  const serv = real.reduce((t, d) => t + (Number(d.precio) || 0), 0);
   // Suma de los gastos y su detalle (concepto + valor)
   let gastos = 0; const partes = [];
   box.querySelectorAll(".cq-gasto").forEach((r) => {
@@ -602,7 +636,7 @@ function recalcCuadre(fecha) {
   const neto = serv - gastos;
   const cond = Math.round(neto * 0.30);
   const gan = neto - cond;
-  box.querySelector(".cq-n").textContent = sel.length;
+  box.querySelector(".cq-n").textContent = real.length;
   box.querySelector(".cq-serv").textContent = "$" + num(serv);
   box.querySelector(".cq-gtot").textContent = "$" + num(gastos);
   box.querySelector(".cq-gresumen").textContent = partes.join(" · ");
@@ -616,7 +650,7 @@ function compartirCuadre(fecha) {
   if (!box) return;
   recalcCuadre(fecha);
   const n = box.querySelector(".cq-n").textContent;
-  if (n === "0") { toast("Marca primero los servicios del día ☑️"); return; }
+  if (n === "0") { toast("Marca primero los servicios como ✅ Realizado"); return; }
   const L = [
     "🧮 *Cuadre del día — Transportes Don Ramón*",
     "📅 " + fechaLarga(fecha), "",
@@ -645,7 +679,7 @@ async function guardarEnFinanzas(fecha, libro) {
   libro = (libro === "mias") ? "mias" : "general";
   const box = document.querySelector('.cuadre[data-fecha="' + fecha + '"]'); if (!box) return;
   recalcCuadre(fecha);
-  if (box.querySelector(".cq-n").textContent === "0") { toast("Marca primero los servicios del día ☑️"); return; }
+  if (box.querySelector(".cq-n").textContent === "0") { toast("Marca primero los servicios como ✅ Realizado"); return; }
   const datos = {
     fecha: fecha, dia: fechaLarga(fecha), libro: libro,
     servicios: soloNum(box.querySelector(".cq-serv").textContent),
@@ -683,7 +717,7 @@ function renderFinanzas(box) {
   const filas = FIN.filter((d) => (d.libro || "general") === FIN_LIBRO);
   const nombreLibro = FIN_LIBRO === "mias" ? "Mis finanzas" : "Finanzas general";
   if (!filas.length) {
-    box.innerHTML = sel + '<p class="vacio">Aún no hay cierres en <b>' + nombreLibro + '</b>.<br><br>Ve a <b>📅 Agenda</b>, marca los servicios de un día, revisa el cuadre y toca <b>💾 ' + nombreLibro + '</b>.</p>';
+    box.innerHTML = sel + '<p class="vacio">Aún no hay cierres en <b>' + nombreLibro + '</b>.<br><br>Ve a <b>📅 Agenda</b>, marca los servicios como <b>✅ Realizado</b>, revisa el cuadre del día y toca <b>💾 ' + nombreLibro + '</b>.</p>';
     cablearFinSel(box);
     return;
   }
