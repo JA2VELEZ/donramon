@@ -166,6 +166,7 @@ dialog#modalAgregar::backdrop { background: rgba(0,0,0,.7); }
 .cq-cartera.mias { border-left: 4px solid #4aa3ff; }
 .cq-cartera.general { border-left: 4px solid var(--accent); }
 .cq-ctit { font-weight: 800; font-size: .96rem; }
+.cq-aviso { background: #3a2a06; color: #ffd36b; border: 1px solid #6b4e0e; border-radius: 12px; padding: 10px 12px; font-size: .84rem; font-weight: 600; line-height: 1.35; }
 .cq-guardar { width: 100%; margin-top: 4px; background: var(--accent); color: var(--ink); border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .88rem; padding: 12px 6px; cursor: pointer; }
 .cq-cartera.mias .cq-guardar { background: #4aa3ff; color: #06233f; }
 .cq-compartir { width: 100%; margin-top: 8px; background: var(--wa); color: #06281a; border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .9rem; padding: 12px 6px; cursor: pointer; }
@@ -254,7 +255,7 @@ const PANEL = {
     <div class="vista" id="vista">
       <button data-v="lista" aria-pressed="true">📋 Lista</button>
       <button data-v="agenda" aria-pressed="false">📅 Agenda</button>
-      <button data-v="analisis" aria-pressed="false">📊 Análisis</button>
+      <button data-v="analisis" class="v-admin" aria-pressed="false">📊 Análisis</button>
       <button data-v="finanzas" class="v-admin" aria-pressed="false">💰 Finanzas</button>
     </div>
     <div class="filtros" id="filtros">
@@ -316,11 +317,18 @@ const PANEL = {
 const $ = (id) => document.getElementById(id);
 let DATOS = [], FILTRO = "todas", VISTA = "lista", ADMIN = false, BUSQUEDA = "";
 let FIN = null, FIN_CARGANDO = false, FIN_LIBRO = "mias"; // cierres de finanzas (se cargan desde la hoja)
+// 🏷️ Nombres de las dos cuentas (vehículos). Cambia aquí el texto si cambia el vehículo.
+const LBL_MIAS = "Mis finanzas";              // tu vehículo (personales)
+const LBL_GEN  = "Whisky Loma Pedro 490";     // el otro vehículo
+const EMOJI_MIAS = "🙋", EMOJI_GEN = "🚚";
+// Nombre bonito de una cartera: nombreCartera("mias") / nombreCartera("general")
+function nombreCartera(libro) { return libro === "mias" ? LBL_MIAS : LBL_GEN; }
+function emojiCartera(libro) { return libro === "mias" ? EMOJI_MIAS : EMOJI_GEN; }
 // Muestra u oculta los controles de administrador (editar, eliminar, agregar) según el rol.
 function aplicarRol() {
   $("agregar").hidden = !ADMIN;
   document.querySelectorAll(".v-admin").forEach((b) => { b.hidden = !ADMIN; });
-  if (!ADMIN && (VISTA === "finanzas")) VISTA = "lista";
+  if (!ADMIN && (VISTA === "finanzas" || VISTA === "analisis")) VISTA = "lista";
   document.body.classList.toggle("visor", !ADMIN);
 }
 
@@ -421,7 +429,9 @@ function archivada(d) { return String(d.archivado || "").trim() === "Sí"; }
 function externoDe(d) { return String(d.externo || "").trim() === "Sí"; }
 function realizado(d) { return String(d.realizado || "").trim() === "Sí"; }
 // Cartera (libro de finanzas) a la que va el servicio: "mias" o "general" (por defecto general)
-function carteraDe(d) { return String(d.cartera || "").trim() === "mias" ? "mias" : "general"; }
+// Devuelve "mias", "general" o "" (sin asignar). Un servicio sin asignar NO se
+// suma en ninguna cartera hasta que le elijas el vehículo.
+function carteraDe(d) { const v = String(d.cartera || "").trim(); return (v === "mias" || v === "general") ? v : ""; }
 // Análisis de agenda: cada servicio dura ~3 horas
 const DURACION_MIN = 180;
 function minHora(h) { const m = String(h || "").match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null; }
@@ -694,10 +704,11 @@ function crearCuadre(fecha) {
   const box = document.createElement("div");
   box.className = "cuadre"; box.dataset.fecha = fecha;
   box.innerHTML = `
-    <div class="cq-tit">🧮 Cuadre del día <small>cada servicio suma en su cartera (marca ✅ Realizado)</small></div>
+    <div class="cq-tit">🧮 Cuadre del día <small>cada servicio suma en su vehículo (marca ✅ Realizado)</small></div>
+    <div class="cq-aviso" hidden></div>
 
     <div class="cq-cartera mias" data-libro="mias">
-      <div class="cq-ctit">🙋 Mis finanzas <small>(tu vehículo)</small></div>
+      <div class="cq-ctit">${EMOJI_MIAS} ${LBL_MIAS} <small>(tu vehículo)</small></div>
       <div class="cq-row"><span>Servicios realizados</span><b class="cq-n">0</b></div>
       <div class="cq-row"><span>Total servicios</span><b class="cq-serv">$0</b></div>
       <button type="button" class="cq-gtoggle"><span class="cq-gcar">▸</span> <span>Gastos del día</span> <b class="cq-gtot">$0</b></button>
@@ -709,11 +720,11 @@ function crearCuadre(fecha) {
       <div class="cq-row neto"><span>Queda (servicios − gastos)</span><b class="cq-neto">$0</b></div>
       <div class="cq-row"><span>Conductor (30%)</span><b class="cq-cond">$0</b></div>
       <div class="cq-row gan"><span>Tu ganancia (70%)</span><b class="cq-gan">$0</b></div>
-      <button type="button" class="cq-guardar" data-libro="mias">💾 Guardar en Mis finanzas</button>
+      <button type="button" class="cq-guardar" data-libro="mias">💾 Guardar en ${LBL_MIAS}</button>
     </div>
 
     <div class="cq-cartera general" data-libro="general">
-      <div class="cq-ctit">🏢 Finanzas general <small>(vehículo de la propietaria)</small></div>
+      <div class="cq-ctit">${EMOJI_GEN} ${LBL_GEN} <small>(el otro vehículo)</small></div>
       <div class="cq-row"><span>Servicios realizados</span><b class="cq-n">0</b></div>
       <div class="cq-row"><span>Total servicios</span><b class="cq-serv">$0</b></div>
       <button type="button" class="cq-gtoggle"><span class="cq-gcar">▸</span> <span>Gastos del día</span> <b class="cq-gtot">$0</b></button>
@@ -725,7 +736,7 @@ function crearCuadre(fecha) {
       <div class="cq-row neto"><span>Queda (servicios − gastos)</span><b class="cq-neto">$0</b></div>
       <div class="cq-row"><span>Conductor (30%)</span><b class="cq-cond">$0</b></div>
       <div class="cq-row gan"><span>Ganancia (70%)</span><b class="cq-gan">$0</b></div>
-      <button type="button" class="cq-guardar" data-libro="general">💾 Guardar en Finanzas general</button>
+      <button type="button" class="cq-guardar" data-libro="general">💾 Guardar en ${LBL_GEN}</button>
     </div>
 
     <button type="button" class="cq-compartir">📤 Compartir cuadre</button>`;
@@ -789,6 +800,19 @@ function recalcCuadre(fecha) {
     blk.querySelector(".cq-cond").textContent = "$" + num(cond);
     blk.querySelector(".cq-gan").textContent = "$" + num(neto - cond);
   });
+  // Aviso: servicios realizados a los que todavía no les has elegido vehículo
+  const sinAsignar = real.filter((d) => carteraDe(d) === "");
+  const aviso = box.querySelector(".cq-aviso");
+  if (aviso) {
+    if (sinAsignar.length) {
+      aviso.hidden = false;
+      aviso.innerHTML = "⚠️ " + sinAsignar.length + " servicio" + (sinAsignar.length > 1 ? "s" : "") +
+        " realizado" + (sinAsignar.length > 1 ? "s" : "") + " <b>sin vehículo</b>. En cada tarjeta elige 💼 " +
+        LBL_MIAS + " o " + LBL_GEN + " para que se sume" + (sinAsignar.length > 1 ? "n" : "") + ".";
+    } else {
+      aviso.hidden = true; aviso.innerHTML = "";
+    }
+  }
 }
 // Arma el texto del cuadre y abre el selector del celular (WhatsApp → grupo, conductor, etc.)
 function compartirCuadre(fecha) {
@@ -812,8 +836,8 @@ function compartirCuadre(fecha) {
       "👷 Conductor (30%): " + blk.querySelector(".cq-cond").textContent,
       labelGan + ": " + blk.querySelector(".cq-gan").textContent);
   };
-  if (nM !== "0") bloque(blkM, "🙋 *MIS FINANZAS*", "🤝 Tu ganancia (70%)");
-  if (nG !== "0") bloque(blkG, "🏢 *FINANZAS GENERAL*", "🤝 Ganancia (70%)");
+  if (nM !== "0") bloque(blkM, EMOJI_MIAS + " *" + LBL_MIAS.toUpperCase() + "*", "🤝 Tu ganancia (70%)");
+  if (nG !== "0") bloque(blkG, EMOJI_GEN + " *" + LBL_GEN.toUpperCase() + "*", "🤝 Ganancia (70%)");
   const texto = L.join("\n");
   if (navigator.share) {
     navigator.share({ text: texto }).catch(() => {});
@@ -830,12 +854,12 @@ async function guardarEnFinanzas(fecha, libro) {
   recalcCuadre(fecha);
   const blk = box.querySelector('.cq-cartera[data-libro="' + libro + '"]'); if (!blk) return;
   const n = blk.querySelector(".cq-n").textContent;
-  if (n === "0") { toast(libro === "mias" ? "No hay servicios de Mis finanzas marcados ✅ Realizado" : "No hay servicios de General marcados ✅ Realizado"); return; }
+  if (n === "0") { toast("No hay servicios de " + nombreCartera(libro) + " marcados ✅ Realizado"); return; }
   const g = (sel) => soloNum(blk.querySelector(sel).textContent);
   const datos = { fecha: fecha, dia: fechaLarga(fecha), libro: libro,
     servicios: g(".cq-serv"), gastos: g(".cq-gtot"), detalle: blk.querySelector(".cq-gresumen").textContent,
     neto: g(".cq-neto"), conductor: g(".cq-cond"), propietario: g(".cq-gan") };
-  const r = await accion({ action: "fin-guardar", datos: JSON.stringify(datos) }, libro === "mias" ? "💾 Guardado en Mis finanzas" : "💾 Guardado en Finanzas general");
+  const r = await accion({ action: "fin-guardar", datos: JSON.stringify(datos) }, "💾 Guardado en " + nombreCartera(libro));
   if (r && r.ok) {
     if (FIN === null) FIN = [];
     FIN = FIN.filter((x) => !(x.fecha === fecha && (x.libro || "general") === libro));
@@ -857,11 +881,11 @@ function renderFinanzas(box) {
   if (FIN === null) { if (!FIN_CARGANDO) cargarFinanzas(); box.innerHTML = '<p class="vacio">Cargando finanzas…</p>'; return; }
   // Selector de libro (independientes): Mis finanzas / Finanzas general
   const sel = `<div class="fin-sel">
-      <button type="button" data-libro="mias" aria-pressed="${FIN_LIBRO === "mias"}">🙋 Mis finanzas</button>
-      <button type="button" data-libro="general" aria-pressed="${FIN_LIBRO === "general"}">🏢 Finanzas general</button>
+      <button type="button" data-libro="mias" aria-pressed="${FIN_LIBRO === "mias"}">${EMOJI_MIAS} ${LBL_MIAS}</button>
+      <button type="button" data-libro="general" aria-pressed="${FIN_LIBRO === "general"}">${EMOJI_GEN} ${LBL_GEN}</button>
     </div>`;
   let filas = FIN.filter((d) => (d.libro || "general") === FIN_LIBRO);
-  const nombreLibro = FIN_LIBRO === "mias" ? "Mis finanzas" : "Finanzas general";
+  const nombreLibro = nombreCartera(FIN_LIBRO);
   // Buscador dentro de Finanzas: filtra los cierres por fecha o día
   const q = BUSQUEDA.trim();
   if (q) {
@@ -922,6 +946,7 @@ function barras(titulo, mapa, limite, ordenar) {
   return `<div class="an-bloque"><div class="an-tit">${esc(titulo)}</div>${filas}</div>`;
 }
 function renderAnalisis(box) {
+  if (!ADMIN) { box.innerHTML = '<p class="vacio">Sección solo para el administrador.</p>'; return; }
   const todos = DATOS;
   if (!todos.length) { box.innerHTML = '<p class="vacio">Aún no hay solicitudes para analizar.</p>'; return; }
   const acept = todos.filter((d) => d.acepto === "Sí");
@@ -980,13 +1005,13 @@ function crearCard(d) {
       <div class="cliente">${esc(d.nombre || "Sin nombre")}</div>
       <div class="linea">📍 <b>${esc(lugar(d, "o"))}</b> → <b>${esc(lugar(d, "d"))}</b></div>
       <div class="chips">${chips.join("")}</div>
-      ${externoDe(d) ? `<div class="aviso-otro">📨 Enviado a otro conductor${d.externo_precio ? " · él recibe $" + num(d.externo_precio) : ""}${comision !== null ? ` · <b>tu comisión (10%) $${num(comision)}</b>` : ""}</div>` : ""}
+      ${ADMIN && externoDe(d) ? `<div class="aviso-otro">📨 Enviado a otro conductor${d.externo_precio ? " · él recibe $" + num(d.externo_precio) : ""}${comision !== null ? ` · <b>tu comisión (10%) $${num(comision)}</b>` : ""}</div>` : ""}
       ${choques.length ? `<div class="aviso-cruce">⚠️ Choca con: ${choques.map((x) => esc((x.codigo || x.nombre || "otro")) + " (" + (x.hora || "") + ")").join(", ")}. Un servicio dura ~3 h.</div>` : ""}
-      <div class="precio-row"><span>$</span><input type="text" inputmode="numeric" placeholder="Precio cotizado" value="${d.precio ? num(d.precio) : ""}"></div>
+      ${ADMIN ? `<div class="precio-row"><span>$</span><input type="text" inputmode="numeric" placeholder="Precio cotizado" value="${d.precio ? num(d.precio) : ""}"></div>` : ""}
       <div class="acciones"></div>`;
     const precioInput = card.querySelector(".precio-row input");
-    precioInput.addEventListener("input", () => { precioInput.value = precioInput.value.replace(/\D/g, "") ? num(precioInput.value.replace(/\D/g, "")) : ""; });
-    const valor = () => Number(precioInput.value.replace(/\D/g, "")) || 0;
+    if (precioInput) precioInput.addEventListener("input", () => { precioInput.value = precioInput.value.replace(/\D/g, "") ? num(precioInput.value.replace(/\D/g, "")) : ""; });
+    const valor = () => precioInput ? (Number(precioInput.value.replace(/\D/g, "")) || 0) : 0;
     const acc = card.querySelector(".acciones");
 
     // Cartera: a qué libro de finanzas va este servicio (solo administrador)
@@ -994,29 +1019,29 @@ function crearCard(d) {
       const cart = document.createElement("div");
       cart.className = "cartera-sel";
       const c = carteraDe(d);
-      cart.innerHTML = `<span class="cs-lbl">💼 Cartera:</span>` +
-        `<button type="button" class="cs-b" data-c="mias" aria-pressed="${c === "mias"}">🙋 Mis finanzas</button>` +
-        `<button type="button" class="cs-b" data-c="general" aria-pressed="${c === "general"}">🏢 General</button>`;
+      cart.innerHTML = `<span class="cs-lbl">💼 ¿De qué vehículo es?</span>` +
+        `<button type="button" class="cs-b" data-c="mias" aria-pressed="${c === "mias"}">${EMOJI_MIAS} ${LBL_MIAS}</button>` +
+        `<button type="button" class="cs-b" data-c="general" aria-pressed="${c === "general"}">${EMOJI_GEN} ${LBL_GEN}</button>`;
       cart.querySelectorAll(".cs-b").forEach((b) => b.addEventListener("click", async () => {
         const nueva = b.dataset.c;
         if (nueva === carteraDe(d)) return;
-        const r = await accion({ action: "cartera", id: d.id, valor: nueva }, nueva === "mias" ? "💼 A Mis finanzas" : "💼 A Finanzas general");
+        const r = await accion({ action: "cartera", id: d.id, valor: nueva }, "💼 A " + nombreCartera(nueva));
         if (r && r.ok) { d.cartera = nueva; render(); }
       }));
       acc.parentNode.insertBefore(cart, acc);
     }
 
-    const btnCot = crearA("a-wa", "💬 Cotizar", "#");
-    btnCot.addEventListener("click", (e) => {
-      e.preventDefault();
-      if (!valor()) { toast("Escribe el precio primero"); precioInput.focus(); return; }
-      accion({ action: "precio", id: d.id, valor: valor() }, "Precio guardado");
-      d.precio = valor();
-      window.open(wa(cel, mensajeCotizacion(d, valor())), "_blank");
-    });
-    acc.appendChild(btnCot);
-
     if (ADMIN) {
+      const btnCot = crearA("a-wa", "💬 Cotizar", "#");
+      btnCot.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (!valor()) { toast("Escribe el precio primero"); precioInput.focus(); return; }
+        accion({ action: "precio", id: d.id, valor: valor() }, "Precio guardado");
+        d.precio = valor();
+        window.open(wa(cel, mensajeCotizacion(d, valor())), "_blank");
+      });
+      acc.appendChild(btnCot);
+
       const btnEnv = document.createElement("button");
       btnEnv.className = "a-env";
       btnEnv.textContent = externoDe(d) ? "📨 A otro ✔" : "📨 Enviar a";
@@ -1024,7 +1049,7 @@ function crearCard(d) {
       acc.appendChild(btnEnv);
     }
 
-    if (PANEL.conductor) {
+    if (ADMIN && PANEL.conductor) {
       const btnCond = crearA("a-cond", "✅ Enviar al conductor", wa(PANEL.conductor, mensajeConductor(d)));
       btnCond.target = "_blank"; btnCond.classList.add("a-full");
       btnCond.addEventListener("click", () => {

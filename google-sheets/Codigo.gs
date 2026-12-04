@@ -114,10 +114,10 @@ function doGet(e) {
   const esValido = esAdmin || (p.clave === CLAVE_VISOR);
   if (!esValido) return jsonp(cb, { error: 'clave' });
   try {
-    if (p.api === 'listar') return jsonp(cb, { ok: true, empresa: EMPRESA, admin: esAdmin, filas: listarSolicitudes() });
+    if (p.api === 'listar') return jsonp(cb, { ok: true, empresa: EMPRESA, admin: esAdmin, filas: listarSolicitudes(esAdmin) });
     if (p.api === 'finanzas') { if (!esAdmin) return jsonp(cb, { error: 'solo-admin' }); return jsonp(cb, { ok: true, filas: finListar() }); }
     if (p.action === 'agendar') return jsonp(cb, agendarPorId(p.id));
-    if (p.action === 'precio') return jsonp(cb, fijarValor(p.id, COL_PRECIO, Number(p.valor) || ''));
+    if (p.action === 'precio') { if (!esAdmin) return jsonp(cb, { error: 'solo-admin' }); return jsonp(cb, fijarValor(p.id, COL_PRECIO, Number(p.valor) || '')); }
     if (p.action === 'acepto') return jsonp(cb, fijarValor(p.id, COL_ACEPTO, p.valor));
     if (p.action === 'realizar') return jsonp(cb, fijarValor(p.id, COL_REALIZADO, (p.valor === 'No' || p.valor === '') ? '' : 'Sí'));
     if (p.action === 'cartera') { if (!esAdmin) return jsonp(cb, { error: 'solo-admin' }); return jsonp(cb, fijarValor(p.id, COL_CARTERA, p.valor === 'mias' ? 'mias' : 'general')); }
@@ -138,7 +138,7 @@ function jsonp(cb, obj) {
 }
 
 // Lista las solicitudes (más recientes primero) para el Panel
-function listarSolicitudes() {
+function listarSolicitudes(esAdmin) {
   const hoja = obtenerHoja();
   const ultima = hoja.getLastRow();
   if (ultima < 2) return [];
@@ -155,6 +155,15 @@ function listarSolicitudes() {
     if (d.fecha instanceof Date) d.fecha = Utilities.formatDate(d.fecha, 'America/Bogota', 'yyyy-MM-dd');
     if (d.hora instanceof Date) d.hora = Utilities.formatDate(d.hora, 'America/Bogota', 'HH:mm');
     delete d.enviar;
+    // 🔒 Solo el administrador ve dinero. Al conductor (visor) se le ocultan
+    // TODOS los números de finanzas para que nunca lleguen a su dispositivo.
+    if (!esAdmin) {
+      d.precio = '';
+      d.externo = '';
+      d.externo_precio = '';
+      d.externo_tel = '';
+      d.cartera = '';
+    }
     out.push(d);
   });
   return out.reverse();
