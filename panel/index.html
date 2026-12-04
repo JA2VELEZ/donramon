@@ -170,6 +170,8 @@ dialog#modalAgregar::backdrop { background: rgba(0,0,0,.7); }
 .cq-guardar { width: 100%; margin-top: 4px; background: var(--accent); color: var(--ink); border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .88rem; padding: 12px 6px; cursor: pointer; }
 .cq-cartera.mias .cq-guardar { background: #4aa3ff; color: #06233f; }
 .cq-compartir { width: 100%; margin-top: 8px; background: var(--wa); color: #06281a; border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .9rem; padding: 12px 6px; cursor: pointer; }
+/* Botón de leer captura (OCR) en el modal Agregar */
+.ma-ocr { width: 100%; margin-bottom: 8px; background: #4aa3ff; color: #06233f; border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .92rem; padding: 12px 6px; cursor: pointer; }
 /* Selector de cartera en la tarjeta */
 .cartera-sel { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .cartera-sel .cs-lbl { color: var(--muted); font-weight: 700; font-size: .82rem; }
@@ -273,8 +275,10 @@ const PANEL = {
 <dialog id="modalAgregar">
   <div class="ma-box">
     <div class="ma-head"><b>➕ Agregar servicio</b><button type="button" id="maCerrar" aria-label="Cerrar">×</button></div>
-    <p class="ma-hint">Pega el mensaje del cliente (el del formulario o una conversación normal). La app toma los datos que pueda y guarda todo el texto; luego puedes <b>✏️ Editar</b> para completar fecha, hora, barrio, etc.</p>
-    <textarea id="maTexto" placeholder="Pega el mensaje del cliente…"></textarea>
+    <p class="ma-hint">Pega el mensaje del cliente, o <b>sube una captura</b> y la app lee el texto sola. Toma los datos que pueda y guarda todo el texto; luego puedes <b>✏️ Editar</b> para completar fecha, hora, barrio, etc.</p>
+    <input type="file" id="maFoto" accept="image/*" hidden>
+    <button type="button" class="ma-ocr" id="maBtnFoto">📷 Leer una captura (foto)</button>
+    <textarea id="maTexto" placeholder="Pega el mensaje del cliente…  — o toca 📷 para leer una captura"></textarea>
     <div class="ma-msg" id="maMsg"></div>
     <button class="btn-main" id="maGuardar">Guardar en mi hoja</button>
   </div>
@@ -1142,6 +1146,16 @@ function parseLibre(txt) {
   const cuerpoTxt = cuerpo.join("\n");
   if (nombres.length) d.nombre = nombres[0];
   const cel = (orig.match(/\b3\d{9}\b/) || orig.match(/\b\d{10}\b/) || [])[0]; if (cel) d.celular = cel;
+  // Precio: cifras de dinero (70000 COL$, COL$ 70.000, $70.000, COP 70000, 70 mil…)
+  const dineros = [];
+  const reMoney = /(?:col\s*\$|cop|\$)\s*([\d][\d.,]{2,})|([\d][\d.,]{2,})\s*(?:col\s*\$|cop|pesos)/gi;
+  let mm;
+  while ((mm = reMoney.exec(orig)) !== null) {
+    const v = Number(String(mm[1] || mm[2] || "").replace(/[.,]/g, ""));
+    if (v >= 1000 && v <= 100000000) dineros.push(v);
+  }
+  const mMil = orig.match(/\b(\d{1,3})\s*mil\b/i); if (mMil) dineros.push(+mMil[1] * 1000);
+  if (dineros.length) d.precio = Math.max.apply(null, dineros);
   // Origen / destino: escoge la mejor línea con "hasta/desde/→" (la que tenga contenido real tras "hasta")
   let linDir = "", best = 0;
   cuerpoTxt.split(/\r?\n/).filter((l) => /\bhasta\b|\bdesde\b|→|->/i.test(l)).forEach((l) => {
@@ -1160,6 +1174,15 @@ function parseLibre(txt) {
     else if (/→|->/.test(linDir)) { const pp = linDir.split(/→|->/); desde = pp[0]; hasta = pp.slice(1).join(" "); }
     else { const pp = linDir.split(/\s*hasta\s*/i); hasta = pp.pop(); desde = pp.join(" "); }
     asignarLugar(d, "o", desde); asignarLugar(d, "d", hasta);
+  }
+  // Respaldo (capturas tipo app): si no hubo "hasta/→", toma las 2 primeras
+  // líneas que parezcan dirección como origen y destino.
+  if (!linDir) {
+    const reDir = /\b(carrera|cra\.?|calle|cll\.?|clle|diagonal|diag\.?|transversal|tv\.?|avenida|av\.?|autopista|km\b|kil[oó]metro|#)\b|\d+\s*[-#]\s*\d+/i;
+    const dirs = cuerpoTxt.split(/\r?\n/).map((l) => l.trim())
+      .filter((l) => reDir.test(l) && (l.match(/\p{L}/gu) || []).length >= 4);
+    if (dirs[0]) asignarLugar(d, "o", dirs[0]);
+    if (dirs[1]) asignarLugar(d, "d", dirs[1]);
   }
   return d;
 }
@@ -1213,6 +1236,47 @@ function parseMensaje(txt) {
   return d;
 }
 function abrirAgregar() { $("maTexto").value = ""; $("maMsg").textContent = ""; const m = $("modalAgregar"); m.showModal ? m.showModal() : m.setAttribute("open",""); }
+// ---- Leer captura (OCR): carga Tesseract.js solo cuando se usa ----
+let OCR_CARGANDO = null;
+function cargarTesseract() {
+  if (window.Tesseract) return Promise.resolve();
+  if (OCR_CARGANDO) return OCR_CARGANDO;
+  OCR_CARGANDO = new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/6.0.0/tesseract.min.js";
+    s.onload = () => ok(); s.onerror = () => fail(new Error("No se pudo cargar el lector. Revisa tu internet."));
+    document.head.appendChild(s);
+  });
+  return OCR_CARGANDO;
+}
+$("maBtnFoto").addEventListener("click", () => $("maFoto").click());
+$("maFoto").addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = ""; // permite volver a elegir la misma imagen
+  if (!file) return;
+  const msg = $("maMsg");
+  try {
+    msg.textContent = "📷 Preparando el lector…";
+    await cargarTesseract();
+    msg.textContent = "🔎 Leyendo la imagen… (puede tardar unos segundos)";
+    const { data } = await window.Tesseract.recognize(file, "spa", {
+      logger: (m) => { if (m.status === "recognizing text") msg.textContent = "🔎 Leyendo la imagen… " + Math.round((m.progress || 0) * 100) + "%"; }
+    });
+    const texto = (data && data.text ? data.text : "").trim();
+    if (!texto) { msg.textContent = "No se pudo leer texto en esa imagen. Prueba con otra más clara."; return; }
+    const prev = $("maTexto").value.trim();
+    $("maTexto").value = prev ? (prev + "\n" + texto) : texto;
+    const d = parseLibre($("maTexto").value);
+    const detal = [];
+    if (d.precio) detal.push("precio $" + num(d.precio));
+    if (d.nombre) detal.push("nombre");
+    if (d.o_municipio || d.o_direccion) detal.push("origen");
+    if (d.d_municipio || d.d_direccion) detal.push("destino");
+    msg.textContent = "✅ Texto leído" + (detal.length ? " (detecté: " + detal.join(", ") + ")" : "") + ". Revísalo y toca Guardar.";
+  } catch (err) {
+    msg.textContent = (err && err.message) || "No se pudo leer la imagen.";
+  }
+});
 $("agregar").addEventListener("click", abrirAgregar);
 $("maCerrar").addEventListener("click", () => { const m = $("modalAgregar"); m.close ? m.close() : m.removeAttribute("open"); });
 $("maGuardar").addEventListener("click", () => {
