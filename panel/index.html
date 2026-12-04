@@ -57,6 +57,17 @@ img { max-width: 100%; }
 .filtros button { flex: none; background: var(--card); color: var(--fg); border: 0; border-radius: 999px; font: inherit; font-weight: 700; font-size: .9rem; padding: 9px 16px; cursor: pointer; }
 .filtros button[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
 
+/* Buscador */
+.buscar { display: flex; align-items: center; gap: 8px; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 4px 12px; margin-bottom: 10px; }
+.buscar:focus-within { border-color: var(--accent); }
+.buscar .bs-ico { font-size: 1rem; opacity: .8; flex: none; }
+.buscar input { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--fg); font: inherit; font-weight: 600; padding: 10px 0; outline: none; }
+.buscar input::placeholder { color: var(--muted); font-weight: 500; }
+.buscar input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+.buscar #bsLimpiar { flex: none; background: var(--card2); color: var(--fg); border: 0; border-radius: 50%; width: 30px; height: 30px; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.buscar-info { font-weight: 700; font-size: .92rem; color: var(--muted); margin: 2px 2px 8px; }
+.buscar-info b { color: var(--fg); }
+
 /* Tarjeta de solicitud */
 .lista { display: flex; flex-direction: column; gap: 12px; padding-bottom: 40px; }
 .card { background: var(--card); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
@@ -226,6 +237,11 @@ const PANEL = {
   </div></header>
   <main class="wrap">
     <div class="stats" id="stats"></div>
+    <div class="buscar">
+      <span class="bs-ico">🔍</span>
+      <input id="buscar" type="search" autocomplete="off" placeholder="Buscar servicio: nombre, teléfono, fecha, día, dirección, barrio…">
+      <button type="button" id="bsLimpiar" aria-label="Limpiar búsqueda" hidden>×</button>
+    </div>
     <div class="vista" id="vista">
       <button data-v="lista" aria-pressed="true">📋 Lista</button>
       <button data-v="agenda" aria-pressed="false">📅 Agenda</button>
@@ -289,7 +305,7 @@ const PANEL = {
 
 <script>
 const $ = (id) => document.getElementById(id);
-let DATOS = [], FILTRO = "todas", VISTA = "lista", ADMIN = false;
+let DATOS = [], FILTRO = "todas", VISTA = "lista", ADMIN = false, BUSQUEDA = "";
 let FIN = null, FIN_CARGANDO = false, FIN_LIBRO = "mias"; // cierres de finanzas (se cargan desde la hoja)
 // Muestra u oculta los controles de administrador (editar, eliminar, agregar) según el rol.
 function aplicarRol() {
@@ -356,6 +372,7 @@ $("filtros").addEventListener("click", (e) => {
 $("vista").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   VISTA = b.dataset.v;
+  BUSQUEDA = ""; $("buscar").value = ""; $("bsLimpiar").hidden = true; // salir de la búsqueda al cambiar de vista
   [...$("vista").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
   $("filtros").style.display = (VISTA === "lista") ? "flex" : "none";
   render();
@@ -368,6 +385,16 @@ $("stats").addEventListener("click", (e) => {
   [...$("filtros").children].forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.f === FILTRO)));
   $("filtros").style.display = "flex";
   render();
+});
+
+// ---- Buscador (busca en todos los servicios cargados de la hoja) ----
+$("buscar").addEventListener("input", (e) => {
+  BUSQUEDA = e.target.value;
+  $("bsLimpiar").hidden = !BUSQUEDA;
+  render();
+});
+$("bsLimpiar").addEventListener("click", () => {
+  BUSQUEDA = ""; $("buscar").value = ""; $("bsLimpiar").hidden = true; $("buscar").focus(); render();
 });
 
 // ---- Utilidades ----
@@ -502,6 +529,34 @@ function pasaFiltro(d) {
   if (FILTRO === "agendadas") return agendado(d);
   return true;
 }
+// Quita tildes y pasa a minúsculas para que la búsqueda no dependa de acentos ni mayúsculas
+function normaliza(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+// Todo el texto por el que se puede encontrar un servicio (nombre, tel, fecha en varios formatos, día, hora, direcciones…)
+function textoBuscable(d) {
+  const partes = [
+    d.codigo, d.nombre, d.celular, d.fecha, fechaBonita(d.fecha), fechaLarga(d.fecha),
+    d.hora, horaLarga(d.hora), d.ya_mismo === "Sí" ? "ya mismo hoy" : "",
+    d.o_barrio, d.o_municipio, d.o_direccion, d.o_departamento,
+    d.d_barrio, d.d_municipio, d.d_direccion, d.d_departamento,
+    d.p_barrio, d.p_municipio, d.p_direccion,
+    d.vehiculo, d.modalidad, d.elementos, d.otros, d.pago,
+    archivada(d) ? "archivada archivado" : "", agendado(d) ? "agendado agendada" : "",
+    realizado(d) ? "realizado" : "", d.acepto === "Sí" ? "aceptada aceptado" : "", d.precio ? "" : "pendiente por cotizar",
+  ];
+  return normaliza(partes.filter(Boolean).join(" ")) + " " + String(d.celular || "").replace(/\D/g, "");
+}
+// Vista de resultados de búsqueda: busca en TODOS los servicios (hoy, pasados, pendientes y archivados)
+function renderBusqueda(box, q) {
+  const terms = normaliza(q).split(/\s+/).filter(Boolean);
+  const res = DATOS.filter((d) => { const h = textoBuscable(d); return terms.every((t) => h.includes(t)); });
+  const info = document.createElement("div");
+  info.className = "buscar-info";
+  info.innerHTML = res.length
+    ? `<b>${res.length}</b> resultado${res.length === 1 ? "" : "s"} para “${esc(q)}”`
+    : `Sin resultados para “${esc(q)}”. Prueba con el nombre, el teléfono o la fecha.`;
+  box.appendChild(info);
+  if (res.length) renderPorDia(box, res);
+}
 function render() {
   // Totales (sin contar las archivadas)
   const activas = DATOS.filter((d) => !archivada(d));
@@ -511,6 +566,9 @@ function render() {
     `<button type="button" class="stat stat-btn" data-go="hoy"><b>${hoy}</b><span>Para hoy ›</span></button>`;
 
   const box = $("lista"); box.innerHTML = "";
+  // Si hay texto en el buscador, manda la búsqueda (sobre todos los servicios)
+  if (BUSQUEDA.trim()) { $("filtros").style.display = "none"; return renderBusqueda(box, BUSQUEDA.trim()); }
+  if (VISTA === "lista") $("filtros").style.display = "flex";
   if (VISTA === "finanzas") return renderFinanzas(box);
   if (VISTA === "analisis") return renderAnalisis(box);
   if (VISTA === "agenda") return renderAgenda(box);
