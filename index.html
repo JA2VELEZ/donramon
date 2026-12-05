@@ -66,6 +66,10 @@ header.brand { display: flex; flex-direction: column; align-items: center; text-
 .intro { margin: 0 0 4px; color: var(--muted); font-size: 0.95rem; text-align: center; }
 .promo { display: block; margin: 6px 0 2px; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
 .promo img { display: block; width: 100%; height: auto; }
+.beneficios { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 6px 0 2px; }
+.beneficios span { background: var(--field); border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.cta-empezar { text-align: center; background: var(--accent); color: var(--accent-fg); font-weight: 800; border-radius: 14px; padding: 13px 16px; margin: 8px 0 2px; font-size: 1.02rem; line-height: 1.25; box-shadow: 0 6px 18px rgba(195,242,31,.35); }
+.cta-empezar small { display: block; font-weight: 600; font-size: 0.8rem; opacity: 0.82; margin-top: 3px; }
 
 h2 { font-size: 1.05rem; font-weight: 700; margin: 14px 0 0; display: flex; align-items: center; gap: 8px; }
 h2 small { font-weight: 500; color: var(--muted); font-size: 0.8rem; }
@@ -259,6 +263,17 @@ dialog.lightbox img { max-width: calc(100vw - 24px); max-height: calc(100dvh - 9
   <a class="promo" href="fotos/servicios.jpg" target="_blank" rel="noopener" aria-label="Ver todos nuestros servicios">
     <img src="fotos/servicios.jpg" alt="Servicios de Transportes Don Ramón: transporte y logística, servicio ejecutivo, transporte de pasajeros y de mercancías" width="1200" height="1607">
   </a>
+
+  <div class="beneficios">
+    <span>⏱️ Menos de 1 min</span>
+    <span>💬 Respuesta inmediata</span>
+    <span>💰 El mejor precio</span>
+    <span>🔒 Empresa formal</span>
+  </div>
+
+  <div class="cta-empezar">📝 Llena tus datos y te cotizamos al instante
+    <small>Entre más completo, más exacto el precio ⬇️</small>
+  </div>
 
   <p class="intro" id="cfgIntro"></p>
 
