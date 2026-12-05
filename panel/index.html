@@ -102,6 +102,7 @@ img { max-width: 100%; }
 .a-cal.hecho { background: #1e3a24; color: var(--ok); }
 .a-sec { background: var(--card2); color: var(--fg); }
 .a-env { background: #6b4bd6; color: #fff; }
+.a-copy { background: #0b5563; color: #e8feff; border: 1px solid #1a8ca3; }
 .a-full { grid-column: 1 / -1; }
 .a-real { background: #1e7a3a; color: #fff; grid-column: 1 / -1; }
 .a-real.deshacer { background: var(--card2); color: var(--ok); }
@@ -558,6 +559,20 @@ function mensajeConductor(d) {
   return L.filter(function (x) { return x !== undefined; }).join("\n");
 }
 function wa(numero, texto) { return "https://api.whatsapp.com/send?" + (numero ? "phone=" + numero + "&" : "") + "text=" + encodeURIComponent(texto); }
+// Copia texto al portapapeles (con respaldo para celulares/webviews viejos)
+async function copiar(texto) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(texto); return true; }
+  } catch (e) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = texto; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, ta.value.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta); return ok;
+  } catch (e) { return false; }
+}
 // Mensaje para OTRO conductor: igual que el del conductor pero SIN el precio del cliente (para no revelar tu comisión)
 function mensajeExterno(d, precioExt) {
   const clon = Object.assign({}, d, { precio: "" });
@@ -1233,6 +1248,17 @@ function crearCard(d) {
       btnEnv.textContent = externoDe(d) ? "📨 A otro ✔" : "📨 Enviar a";
       btnEnv.addEventListener("click", () => { if (valor() && !d.precio) d.precio = valor(); enviarAOtro(d); });
       acc.appendChild(btnEnv);
+
+      // Copiar el servicio completo (texto) para reenviarlo al cliente o a otra persona
+      const btnCopy = document.createElement("button");
+      btnCopy.className = "a-copy a-full"; btnCopy.textContent = "📋 Copiar servicio";
+      btnCopy.addEventListener("click", async () => {
+        const precio = valor() || d.precio || "";
+        const ok = await copiar(mensajeCotizacion(d, precio));
+        toast(ok ? "📋 Servicio copiado · pégalo donde quieras" : "No se pudo copiar aquí");
+        if (ok) { btnCopy.textContent = "✅ Copiado"; setTimeout(() => { btnCopy.textContent = "📋 Copiar servicio"; }, 1500); }
+      });
+      acc.appendChild(btnCopy);
     }
 
     if (ADMIN && PANEL.conductor) {
