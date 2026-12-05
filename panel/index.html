@@ -295,6 +295,7 @@ const PANEL = {
       <button data-f="pendientes" aria-pressed="false">Por cotizar</button>
       <button data-f="aceptadas" aria-pressed="false">Aceptadas</button>
       <button data-f="agendadas" aria-pressed="false">Agendadas</button>
+      <button data-f="rechazadas" aria-pressed="false">❌ No aceptó</button>
       <button data-f="archivadas" aria-pressed="false">🗄️ Archivadas</button>
     </div>
     <div class="lista" id="lista"></div>
@@ -460,6 +461,7 @@ function waNum(cel) { let n = String(cel || "").replace(/\D/g, ""); if (n.length
 function lugar(d, p) { return [d[p + "_barrio"], d[p + "_municipio"]].filter(Boolean).join(", ") || d[p + "_direccion"] || "según mapa"; }
 function agendado(d) { return String(d.notas || "").indexOf("✅ Agendado") === 0; }
 function archivada(d) { return String(d.archivado || "").trim() === "Sí"; }
+function rechazada(d) { return String(d.acepto || "").trim() === "No"; } // el cliente no aceptó
 function externoDe(d) { return String(d.externo || "").trim() === "Sí"; }
 function realizado(d) { return String(d.realizado || "").trim() === "Sí"; }
 // Cartera (libro de finanzas) a la que va el servicio: "mias" o "general" (por defecto general)
@@ -577,7 +579,9 @@ async function agendar(d, btn) {
 // ---- Render ----
 function pasaFiltro(d) {
   if (FILTRO === "archivadas") return archivada(d);
+  if (FILTRO === "rechazadas") return rechazada(d);
   if (archivada(d)) return false; // las archivadas solo salen en su filtro
+  if (rechazada(d)) return false; // las rechazadas (no aceptó) no saturan la lista
   if (FILTRO === "hoy") return (d.fecha || "") === hoyISO() || d.ya_mismo === "Sí";
   if (FILTRO === "pendientes") return !d.precio;
   if (FILTRO === "aceptadas") return d.acepto === "Sí";
@@ -637,7 +641,7 @@ function render() {
   if (q) return renderBusqueda(box, q);
   const lista = DATOS.filter(pasaFiltro);
   if (!lista.length) { box.innerHTML = '<p class="vacio">No hay solicitudes en este filtro.</p>'; return; }
-  if (FILTRO === "archivadas") return renderPorDia(box, lista);
+  if (FILTRO === "archivadas" || FILTRO === "rechazadas") return renderPorDia(box, lista);
   lista.forEach((d) => box.appendChild(crearCard(d)));
 }
 
@@ -728,7 +732,8 @@ function tarjetaAgenda(d) {
 function mesAnterior(ym) { let [y, m] = ym.split("-").map(Number); m--; if (m < 1) { m = 12; y--; } return y + "-" + String(m).padStart(2, "0"); }
 function mesSiguiente(ym) { let [y, m] = ym.split("-").map(Number); m++; if (m > 12) { m = 1; y++; } return y + "-" + String(m).padStart(2, "0"); }
 function renderCalendario(box) {
-  const conFecha = DATOS.filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha || "")));
+  // Solo servicios realizados o agendados (no las solicitudes sin confirmar)
+  const conFecha = DATOS.filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha || "")) && !rechazada(d) && (realizado(d) || agendado(d)));
   const hoy = hoyISO();
   if (!CAL_MES) CAL_MES = hoy.slice(0, 7);
   const [Y, M] = CAL_MES.split("-").map(Number);
@@ -763,7 +768,7 @@ function renderCalendario(box) {
       <b class="cal-titulo">${titulo}</b>
       <button type="button" class="cal-nav" data-mes="next" aria-label="Mes siguiente">›</button>
     </div>
-    <div class="cal-leyenda"><span><span class="cal-pt real"></span> Realizado</span><span><span class="cal-pt pend"></span> Pendiente / agendado</span></div>
+    <div class="cal-leyenda"><span><span class="cal-pt real"></span> Realizado</span><span><span class="cal-pt pend"></span> Agendado</span></div>
     <div class="cal-grid">${celdas}</div>
     <div class="cal-lista" id="calLista"></div>`;
   box.innerHTML = html;
@@ -1211,6 +1216,16 @@ function crearCard(d) {
     acc.appendChild(btnWa);
 
     if (ADMIN) {
+      // Marcar que el cliente no aceptó: se oculta de la lista y del calendario (queda para análisis)
+      const btnNo = document.createElement("button");
+      btnNo.className = "a-sec"; btnNo.textContent = rechazada(d) ? "↩️ Reactivar" : "❌ No aceptó";
+      btnNo.addEventListener("click", async () => {
+        const nuevo = rechazada(d) ? "" : "No";
+        const r = await accion({ action: "acepto", id: d.id, valor: nuevo || "" }, rechazada(d) ? "Reactivada" : "Marcada: no aceptó (oculta de la lista)");
+        if (r && r.ok) { d.acepto = nuevo; render(); }
+      });
+      acc.appendChild(btnNo);
+
       const btnEdit = document.createElement("button");
       btnEdit.className = "a-sec"; btnEdit.textContent = "✏️ Editar";
       btnEdit.addEventListener("click", () => abrirEditar(d));
