@@ -92,6 +92,7 @@ img { max-width: 100%; }
 .precio-row span { color: var(--muted); font-weight: 700; }
 .precio-row input { flex: 1; min-width: 0; background: var(--card2); border: 2px solid var(--line); color: var(--fg); font: inherit; font-weight: 700; padding: 10px 12px; border-radius: 12px; }
 .precio-row input:focus { outline: none; border-color: var(--accent); }
+.precio-save { flex: none; background: var(--accent); color: var(--ink); border: 0; border-radius: 12px; font-size: 1.1rem; font-weight: 800; padding: 10px 14px; cursor: pointer; }
 .acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .acciones a, .acciones button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; font-size: .92rem; padding: 12px; cursor: pointer; text-decoration: none; }
 .a-wa { background: var(--wa); color: #06281a; }
@@ -1118,11 +1119,23 @@ function crearCard(d) {
       <div class="chips">${chips.join("")}</div>
       ${ADMIN && externoDe(d) ? `<div class="aviso-otro">📨 Enviado a otro conductor${d.externo_precio ? " · él recibe $" + num(d.externo_precio) : ""}${comision !== null ? ` · <b>tu comisión (10%) $${num(comision)}</b>` : ""}</div>` : ""}
       ${choques.length ? `<div class="aviso-cruce">⚠️ Choca con: ${choques.map((x) => esc((x.codigo || x.nombre || "otro")) + " (" + (x.hora || "") + ")").join(", ")}. Un servicio dura ~3 h.</div>` : ""}
-      ${ADMIN ? `<div class="precio-row"><span>$</span><input type="text" inputmode="numeric" placeholder="Precio cotizado" value="${d.precio ? num(d.precio) : ""}"></div>` : ""}
+      ${ADMIN ? `<div class="precio-row"><span>$</span><input type="text" inputmode="numeric" placeholder="Precio cotizado" value="${d.precio ? num(d.precio) : ""}"><button type="button" class="precio-save" aria-label="Guardar precio">💾</button></div>` : ""}
       <div class="acciones"></div>`;
     const precioInput = card.querySelector(".precio-row input");
     if (precioInput) precioInput.addEventListener("input", () => { precioInput.value = precioInput.value.replace(/\D/g, "") ? num(precioInput.value.replace(/\D/g, "")) : ""; });
     const valor = () => precioInput ? (Number(precioInput.value.replace(/\D/g, "")) || 0) : 0;
+    // 💾 Guardar precio: actualiza el valor y lo refleja al instante en la cartera correspondiente
+    const btnPrecioSave = card.querySelector(".precio-save");
+    if (btnPrecioSave) btnPrecioSave.addEventListener("click", async () => {
+      const v = valor();
+      if (v === (Number(d.precio) || 0)) { toast("El precio no cambió"); return; }
+      d.precio = v; render(); // se actualiza de una en el cuadre / finanzas del día
+      toast("💾 Precio guardado: $" + num(v));
+      try {
+        const r = await jsonp(Object.assign({ clave: clave() }, { action: "precio", id: d.id, valor: v }));
+        if (!(r && r.ok)) toast("⚠️ Se actualizó aquí, pero la hoja no guardó el precio. Publica el Apps Script.");
+      } catch (e) { toast("⚠️ Se actualizó aquí; sin conexión para guardarlo en la hoja."); }
+    });
     const acc = card.querySelector(".acciones");
 
     // Cartera: a qué libro de finanzas va este servicio (solo administrador)
