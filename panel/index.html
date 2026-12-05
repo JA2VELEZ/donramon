@@ -1196,10 +1196,8 @@ function crearCard(d) {
     if (d.ruta) btnRuta.target = "_blank"; else btnRuta.addEventListener("click", (e) => { e.preventDefault(); toast("Sin ruta"); });
     acc.appendChild(btnRuta);
 
-    // Escribir al cliente por WhatsApp (solo chatear, sin cotizar)
-    const saludo = "Hola" + (d.nombre ? " " + String(d.nombre).split(" ")[0] : "") +
-      ", le saluda *Transportes Don Ramón* 🚚. Le escribimos por su servicio de transporte. ¿En qué le podemos ayudar?";
-    const btnWa = crearA("a-wa2", "💬 WhatsApp", wa(cel, saludo));
+    // Escribir al cliente por WhatsApp (chat en blanco, sin texto predeterminado)
+    const btnWa = crearA("a-wa2", "💬 WhatsApp", wa(cel, ""));
     btnWa.target = "_blank";
     acc.appendChild(btnWa);
 
