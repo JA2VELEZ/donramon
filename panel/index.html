@@ -717,20 +717,10 @@ function renderAgenda(box) {
   });
 }
 
-// Tarjeta de agenda = tarjeta normal + botón "✅ Realizado" (lo puede marcar también el conductor)
+// Tarjeta de agenda = tarjeta normal (el botón "✅ Realizado" ya lo pone crearCard en todas las vistas)
 function tarjetaAgenda(d) {
   const card = crearCard(d);
   if (realizado(d)) card.classList.add("realizado");
-  const acc = card.querySelector(".acciones");
-  const btn = document.createElement("button");
-  btn.className = "a-real" + (realizado(d) ? " deshacer" : "");
-  btn.textContent = realizado(d) ? "↩️ Quitar realizado" : "✅ Realizado";
-  btn.addEventListener("click", async () => {
-    const nuevo = realizado(d) ? "" : "Sí";
-    const r = await accion({ action: "realizar", id: d.id, valor: nuevo || "No" }, nuevo ? "✅ Realizado · sumado al día" : "Marca quitada");
-    if (r && r.ok) { d.realizado = nuevo; render(); }
-  });
-  acc.prepend(btn);
   return card;
 }
 
@@ -1152,6 +1142,25 @@ function crearCard(d) {
         } catch (e) { toast("⚠️ Se sumó aquí; sin conexión para guardarlo en la hoja."); }
       }));
       acc.parentNode.insertBefore(cart, acc);
+    }
+
+    // ✅ Realizado: marca el servicio como hecho y lo suma al cuadre del día (en cualquier vista)
+    if (ADMIN) {
+      const btnReal = document.createElement("button");
+      btnReal.className = "a-real a-full" + (realizado(d) ? " deshacer" : "");
+      btnReal.textContent = realizado(d) ? "↩️ Quitar realizado" : "✅ Realizado";
+      btnReal.addEventListener("click", async () => {
+        const nuevo = realizado(d) ? "" : "Sí";
+        // 1) Suma/quita YA en el cuadre (no espera a la hoja)
+        d.realizado = nuevo; render();
+        toast(nuevo ? "✅ " + d.codigo + " realizado · sumado al día" : "↩️ Marca quitada");
+        // 2) Intenta guardarlo en la hoja
+        try {
+          const r = await jsonp(Object.assign({ clave: clave() }, { action: "realizar", id: d.id, valor: nuevo || "No" }));
+          if (!(r && r.ok)) toast("⚠️ Se sumó aquí, pero la hoja aún no lo guarda. Hay que publicar el Apps Script.");
+        } catch (e) { toast("⚠️ Se sumó aquí; sin conexión para guardarlo en la hoja."); }
+      });
+      acc.appendChild(btnReal);
     }
 
     if (ADMIN) {
