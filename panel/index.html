@@ -1201,9 +1201,6 @@ function crearCard(d) {
     btnWa.target = "_blank";
     acc.appendChild(btnWa);
 
-    const btnLlamar = crearA("a-sec", "📞 Llamar", "tel:" + cel);
-    acc.appendChild(btnLlamar);
-
     if (ADMIN) {
       const btnEdit = document.createElement("button");
       btnEdit.className = "a-sec"; btnEdit.textContent = "✏️ Editar";
