@@ -676,7 +676,7 @@ function renderPorDia(box, lista) {
 // al marcar "✅ Realizado" el servicio pasa abajo (realizados) y se suma en el cuadre del día.
 function renderAgenda(box) {
   const q = BUSQUEDA.trim();
-  const conFecha = filtrarPorBusqueda(DATOS).filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha || "")) && !archivada(d));
+  const conFecha = filtrarPorBusqueda(DATOS).filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha || "")) && !archivada(d) && !rechazada(d));
   if (q) {
     const info = document.createElement("div"); info.className = "buscar-info";
     info.innerHTML = conFecha.length ? `<b>${conFecha.length}</b> en la agenda para “${esc(q)}”` : `Sin servicios con fecha para “${esc(q)}”.`;
@@ -733,8 +733,9 @@ function tarjetaAgenda(d) {
 function mesAnterior(ym) { let [y, m] = ym.split("-").map(Number); m--; if (m < 1) { m = 12; y--; } return y + "-" + String(m).padStart(2, "0"); }
 function mesSiguiente(ym) { let [y, m] = ym.split("-").map(Number); m++; if (m > 12) { m = 1; y++; } return y + "-" + String(m).padStart(2, "0"); }
 function renderCalendario(box) {
-  // Solo servicios realizados o agendados (no las solicitudes sin confirmar)
-  const conFecha = DATOS.filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha || "")) && !rechazada(d) && (realizado(d) || agendado(d)));
+  // Todo lo que tiene fecha y NO fue rechazado (realizados + agendados + aceptados con fecha).
+  // Solo se esconden los rechazados (así lo pediste), no se exige haber tocado el botón "Agendar".
+  const conFecha = DATOS.filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha || "")) && !archivada(d) && !rechazada(d));
   const hoy = hoyISO();
   if (!CAL_MES) CAL_MES = hoy.slice(0, 7);
   const [Y, M] = CAL_MES.split("-").map(Number);
