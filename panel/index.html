@@ -583,7 +583,7 @@ function pasaFiltro(d) {
   if (FILTRO === "rechazadas") return rechazada(d);
   if (archivada(d)) return false; // las archivadas solo salen en su filtro
   if (rechazada(d)) return false; // las rechazadas (no aceptó) no saturan la lista
-  if (FILTRO === "hoy") return (d.fecha || "") === hoyISO() || d.ya_mismo === "Sí";
+  if (FILTRO === "hoy") return (d.fecha || "") === hoyISO() || (!d.fecha && d.ya_mismo === "Sí");
   if (FILTRO === "pendientes") return !d.precio;
   if (FILTRO === "aceptadas") return d.acepto === "Sí";
   if (FILTRO === "agendadas") return agendado(d);
@@ -625,7 +625,7 @@ function renderBusqueda(box, q) {
 function render() {
   // Totales (sin contar las archivadas)
   const activas = DATOS.filter((d) => !archivada(d));
-  const hoy = activas.filter((d) => (d.fecha || "") === hoyISO() || d.ya_mismo === "Sí").length;
+  const hoy = activas.filter((d) => (d.fecha || "") === hoyISO() || (!d.fecha && d.ya_mismo === "Sí")).length;
   $("stats").innerHTML =
     `<div class="stat"><b>${activas.length}</b><span>Solicitudes</span></div>` +
     `<button type="button" class="stat stat-btn" data-go="hoy"><b>${hoy}</b><span>Para hoy ›</span></button>`;
@@ -982,6 +982,41 @@ async function cargarFinanzas() {
   FIN_CARGANDO = false;
   if (VISTA === "finanzas") render();
 }
+// Arma las filas de finanzas de un vehículo: servicios EN VIVO (realizados del día)
+// + gastos guardados (de lo que hayas guardado en el cuadre). Así los servicios
+// realizados se reflejan solos, sin tener que guardar cada día.
+function filasFinanzas(libro) {
+  const porDia = {};
+  const dia = (f) => (porDia[f] = porDia[f] || { fecha: f, servicios: 0, gastos: 0, detalle: "", guardado: false });
+  // 1) Servicios realizados de ESTE vehículo, sumados por fecha
+  DATOS.forEach((d) => {
+    if (!realizado(d) || carteraDe(d) !== libro) return;
+    const f = String(d.fecha || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f)) return;
+    dia(f).servicios += Number(d.precio) || 0;
+  });
+  // 2) Gastos (y detalle) desde lo guardado en la hoja
+  (FIN || []).forEach((x) => {
+    if ((x.libro || "general") !== libro) return;
+    const f = String(x.fecha || "").slice(0, 10);
+    const r = dia(f);
+    r.gastos = Number(x.gastos) || 0;
+    r.detalle = x.detalle || "";
+    r.guardado = true;
+    if (!r.servicios && Number(x.servicios)) r.servicios = Number(x.servicios); // respaldo si ya no hay realizados en vivo
+  });
+  // 3) Calcular neto y reparto
+  const esMias = libro === "mias";
+  const filas = Object.keys(porDia).map((f) => {
+    const r = porDia[f];
+    r.neto = r.servicios - r.gastos;
+    r.conductor = esMias ? 0 : Math.round(r.neto * 0.30);
+    r.propietario = esMias ? r.neto : (r.neto - r.conductor);
+    return r;
+  }).filter((r) => r.servicios || r.gastos);
+  filas.sort((a, b) => b.fecha.localeCompare(a.fecha));
+  return filas;
+}
 // Vista Finanzas: un cierre por día + totales acumulados (solo administrador)
 function renderFinanzas(box) {
   if (!ADMIN) { box.innerHTML = '<p class="vacio">Sección solo para el administrador.</p>'; return; }
@@ -991,7 +1026,7 @@ function renderFinanzas(box) {
       <button type="button" data-libro="mias" aria-pressed="${FIN_LIBRO === "mias"}">${EMOJI_MIAS} ${LBL_MIAS}</button>
       <button type="button" data-libro="general" aria-pressed="${FIN_LIBRO === "general"}">${EMOJI_GEN} ${LBL_GEN}</button>
     </div>`;
-  let filas = FIN.filter((d) => (d.libro || "general") === FIN_LIBRO);
+  let filas = filasFinanzas(FIN_LIBRO);
   const nombreLibro = nombreCartera(FIN_LIBRO);
   // Buscador dentro de Finanzas: filtra los cierres por fecha o día
   const q = BUSQUEDA.trim();
@@ -1005,7 +1040,7 @@ function renderFinanzas(box) {
     }
   }
   if (!filas.length) {
-    box.innerHTML = sel + '<p class="vacio">Aún no hay cierres en <b>' + nombreLibro + '</b>.<br><br>Ve a <b>📅 Agenda</b>, marca los servicios como <b>✅ Realizado</b>, revisa el cuadre del día y toca <b>💾 ' + nombreLibro + '</b>.</p>';
+    box.innerHTML = sel + '<p class="vacio">Aún no hay servicios en <b>' + nombreLibro + '</b>.<br><br>Marca un servicio como <b>✅ Realizado</b> y elígele el vehículo <b>' + (FIN_LIBRO === "mias" ? EMOJI_MIAS + " " + LBL_MIAS : EMOJI_GEN + " " + LBL_GEN) + '</b>; aquí aparece solo.</p>';
     cablearFinSel(box);
     return;
   }
@@ -1023,7 +1058,7 @@ function renderFinanzas(box) {
     </div>`;
   filas.forEach((d) => {
     html += `<div class="fin-card">
-      <div class="fin-f"><span>${esc(fechaLarga(d.fecha))}</span><button type="button" class="fin-del" data-fecha="${d.fecha}" data-libro="${d.libro || "general"}" aria-label="Quitar">🗑️</button></div>
+      <div class="fin-f"><span>${esc(fechaLarga(d.fecha))}</span>${d.guardado ? `<button type="button" class="fin-del" data-fecha="${d.fecha}" data-libro="${FIN_LIBRO}" aria-label="Quitar gastos guardados">🗑️ gastos</button>` : ""}</div>
       <div class="fin-r"><span>Servicios</span><b>$${num(d.servicios)}</b></div>
       <div class="fin-r"><span>Gastos</span><b>−$${num(d.gastos)}</b></div>
       ${d.detalle ? `<div class="fin-det">🧾 ${esc(d.detalle)}</div>` : ""}
@@ -1037,8 +1072,8 @@ function renderFinanzas(box) {
   box.innerHTML = html;
   cablearFinSel(box);
   box.querySelectorAll(".fin-del").forEach((btn) => btn.addEventListener("click", async () => {
-    if (!confirm("¿Quitar el cierre del " + btn.dataset.fecha + "?\n(No borra los servicios, solo este registro de finanzas.)")) return;
-    const r = await accion({ action: "fin-eliminar", fecha: btn.dataset.fecha, libro: btn.dataset.libro }, "Cierre eliminado");
+    if (!confirm("¿Quitar los gastos guardados del " + btn.dataset.fecha + "?\n(Los servicios realizados se siguen mostrando; solo se borran los gastos de ese día.)")) return;
+    const r = await accion({ action: "fin-eliminar", fecha: btn.dataset.fecha, libro: btn.dataset.libro }, "Gastos eliminados");
     if (r && r.ok) { FIN = FIN.filter((x) => !(x.fecha === btn.dataset.fecha && (x.libro || "general") === btn.dataset.libro)); render(); }
   }));
 }
