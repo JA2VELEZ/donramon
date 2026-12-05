@@ -166,6 +166,30 @@ dialog#modalAgregar::backdrop { background: rgba(0,0,0,.7); }
 .cq-cartera.mias { border-left: 4px solid #4aa3ff; }
 .cq-cartera.general { border-left: 4px solid var(--accent); }
 .cq-ctit { font-weight: 800; font-size: .96rem; }
+/* Calendario */
+.cal-top { display: flex; align-items: center; justify-content: space-between; margin: 2px 0 8px; }
+.cal-titulo { font-size: 1.05rem; font-weight: 800; }
+.cal-nav { background: var(--card2); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; font-size: 1.3rem; font-weight: 800; width: 48px; height: 44px; cursor: pointer; }
+.cal-leyenda { display: flex; gap: 16px; justify-content: center; color: var(--muted); font-size: .8rem; margin-bottom: 8px; }
+.cal-leyenda span { display: inline-flex; align-items: center; gap: 5px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-dow { text-align: center; color: var(--muted); font-weight: 700; font-size: .78rem; padding: 2px 0; }
+.cal-cel { position: relative; aspect-ratio: 1 / 1; background: var(--card); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); font: inherit; cursor: pointer; display: flex; align-items: flex-start; justify-content: flex-start; padding: 4px 6px; }
+.cal-cel.vacia { background: transparent; border: 0; cursor: default; }
+.cal-cel .cal-num { font-weight: 700; font-size: .9rem; }
+.cal-cel.tiene { background: var(--card2); border-color: #3a3f33; }
+.cal-cel.hoy { outline: 2px solid var(--accent); }
+.cal-cel.sel { background: var(--accent); }
+.cal-cel.sel .cal-num { color: var(--ink); }
+.cal-badge { position: absolute; top: 3px; right: 4px; background: #4aa3ff; color: #06233f; font-size: .66rem; font-weight: 800; min-width: 16px; height: 16px; line-height: 16px; text-align: center; border-radius: 9px; padding: 0 3px; }
+.cal-pts { position: absolute; bottom: 5px; left: 0; right: 0; display: flex; gap: 3px; justify-content: center; }
+.cal-pt { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.cal-pt.real { background: #2ec28a; }
+.cal-pt.pend { background: #ffb24a; }
+.cal-diahead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 14px 2px 8px; }
+.cal-diahead b { font-size: 1rem; }
+.cal-diahead span { color: var(--muted); font-size: .85rem; }
+.cal-lista { margin-top: 4px; }
 .cq-aviso { background: #3a2a06; color: #ffd36b; border: 1px solid #6b4e0e; border-radius: 12px; padding: 10px 12px; font-size: .84rem; font-weight: 600; line-height: 1.35; }
 .cq-guardar { width: 100%; margin-top: 4px; background: var(--accent); color: var(--ink); border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .88rem; padding: 12px 6px; cursor: pointer; }
 .cq-cartera.mias .cq-guardar { background: #4aa3ff; color: #06233f; }
@@ -260,6 +284,7 @@ const PANEL = {
     <div class="vista" id="vista">
       <button data-v="lista" aria-pressed="true">📋 Lista</button>
       <button data-v="agenda" aria-pressed="false">📅 Agenda</button>
+      <button data-v="calendario" aria-pressed="false">📆 Calendario</button>
       <button data-v="analisis" class="v-admin" aria-pressed="false">📊 Análisis</button>
       <button data-v="finanzas" class="v-admin" aria-pressed="false">💰 Finanzas</button>
     </div>
@@ -324,6 +349,7 @@ const PANEL = {
 const $ = (id) => document.getElementById(id);
 let DATOS = [], FILTRO = "todas", VISTA = "lista", ADMIN = false, BUSQUEDA = "";
 let FIN = null, FIN_CARGANDO = false, FIN_LIBRO = "mias"; // cierres de finanzas (se cargan desde la hoja)
+let CAL_MES = null, CAL_DIA = null; // mes mostrado (YYYY-MM) y día seleccionado (YYYY-MM-DD) en el Calendario
 // 🏷️ Nombres de las dos cuentas (vehículos). Cambia aquí el texto si cambia el vehículo.
 const LBL_MIAS = "Mis finanzas";              // tu vehículo (personales)
 const LBL_GEN  = "WLP 490";     // el otro vehículo
@@ -604,6 +630,7 @@ function render() {
   $("filtros").style.display = (!q && VISTA === "lista") ? "flex" : "none";
   if (VISTA === "finanzas") return renderFinanzas(box);           // filtra los cierres internamente
   if (VISTA === "agenda") return renderAgenda(box);               // filtra la agenda internamente
+  if (VISTA === "calendario") return q ? renderBusqueda(box, q) : renderCalendario(box);
   if (VISTA === "analisis") return q ? renderBusqueda(box, q) : renderAnalisis(box);
   // Vista Lista
   if (q) return renderBusqueda(box, q);
@@ -704,6 +731,73 @@ function tarjetaAgenda(d) {
   });
   acc.prepend(btn);
   return card;
+}
+
+// Vista Calendario: un mes a la vista; cada día marca sus servicios (hechos y agendados)
+function mesAnterior(ym) { let [y, m] = ym.split("-").map(Number); m--; if (m < 1) { m = 12; y--; } return y + "-" + String(m).padStart(2, "0"); }
+function mesSiguiente(ym) { let [y, m] = ym.split("-").map(Number); m++; if (m > 12) { m = 1; y++; } return y + "-" + String(m).padStart(2, "0"); }
+function renderCalendario(box) {
+  const conFecha = DATOS.filter((d) => /^\d{4}-\d{2}-\d{2}/.test(String(d.fecha || "")));
+  const hoy = hoyISO();
+  if (!CAL_MES) CAL_MES = hoy.slice(0, 7);
+  const [Y, M] = CAL_MES.split("-").map(Number);
+  // Servicios por día del mes
+  const porDia = {};
+  conFecha.forEach((d) => { const f = String(d.fecha).slice(0, 10); (porDia[f] = porDia[f] || []).push(d); });
+  // Rejilla (lunes primero)
+  const diasEnMes = new Date(Y, M, 0).getDate();
+  const primerDow = (new Date(Y, M - 1, 1).getDay() + 6) % 7; // 0 = lunes
+  const nombresDow = ["L", "M", "M", "J", "V", "S", "D"];
+  let celdas = nombresDow.map((n) => `<div class="cal-dow">${n}</div>`).join("");
+  for (let i = 0; i < primerDow; i++) celdas += `<div class="cal-cel vacia"></div>`;
+  for (let dia = 1; dia <= diasEnMes; dia++) {
+    const iso = Y + "-" + String(M).padStart(2, "0") + "-" + String(dia).padStart(2, "0");
+    const servs = porDia[iso] || [];
+    const nReal = servs.filter(realizado).length;
+    const nPend = servs.length - nReal;
+    const clases = ["cal-cel"];
+    if (iso === hoy) clases.push("hoy");
+    if (iso === CAL_DIA) clases.push("sel");
+    if (servs.length) clases.push("tiene");
+    let puntos = "";
+    if (nReal) puntos += `<span class="cal-pt real"></span>`;
+    if (nPend) puntos += `<span class="cal-pt pend"></span>`;
+    const badge = servs.length ? `<span class="cal-badge">${servs.length}</span>` : "";
+    celdas += `<button type="button" class="${clases.join(" ")}" data-dia="${iso}"><span class="cal-num">${dia}</span>${badge}<span class="cal-pts">${puntos}</span></button>`;
+  }
+  const titulo = nombreMes(M).charAt(0).toUpperCase() + nombreMes(M).slice(1) + " " + Y;
+  let html = `
+    <div class="cal-top">
+      <button type="button" class="cal-nav" data-mes="prev" aria-label="Mes anterior">‹</button>
+      <b class="cal-titulo">${titulo}</b>
+      <button type="button" class="cal-nav" data-mes="next" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="cal-leyenda"><span><span class="cal-pt real"></span> Realizado</span><span><span class="cal-pt pend"></span> Pendiente / agendado</span></div>
+    <div class="cal-grid">${celdas}</div>
+    <div class="cal-lista" id="calLista"></div>`;
+  box.innerHTML = html;
+  // Navegación de mes
+  box.querySelectorAll(".cal-nav").forEach((b) => b.addEventListener("click", () => {
+    CAL_MES = b.dataset.mes === "prev" ? mesAnterior(CAL_MES) : mesSiguiente(CAL_MES);
+    render();
+  }));
+  // Clic en un día
+  box.querySelectorAll(".cal-cel[data-dia]").forEach((b) => b.addEventListener("click", () => {
+    CAL_DIA = (CAL_DIA === b.dataset.dia) ? null : b.dataset.dia;
+    render();
+  }));
+  // Lista del día seleccionado
+  const cont = box.querySelector("#calLista");
+  if (CAL_DIA) {
+    const servs = (porDia[CAL_DIA] || []).slice().sort((a, b) => minHora(a.hora) - minHora(b.hora));
+    const cab = document.createElement("div");
+    cab.className = "cal-diahead";
+    cab.innerHTML = `<b>${fechaLarga(CAL_DIA)}</b> <span>${servs.length ? servs.length + " servicio" + (servs.length > 1 ? "s" : "") : "sin servicios"}</span>`;
+    cont.appendChild(cab);
+    servs.forEach((d) => cont.appendChild(crearCard(d)));
+  } else {
+    cont.innerHTML = `<p class="vacio">Toca un día con punto de color para ver sus servicios.</p>`;
+  }
 }
 
 // Caja de cuentas del día: suma de servicios marcados − gastos → 30% conductor, 70% para ti
