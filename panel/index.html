@@ -103,6 +103,7 @@ img { max-width: 100%; }
 .a-sec { background: var(--card2); color: var(--fg); }
 .a-env { background: #6b4bd6; color: #fff; }
 .a-copy { background: #0b5563; color: #e8feff; border: 1px solid #1a8ca3; }
+.a-env.cancelar, .a-cal.cancelar { background: #7a1e1e; color: #ffe3e3; border: 1px solid #c0392b; }
 .a-full { grid-column: 1 / -1; }
 .a-real { background: #1e7a3a; color: #fff; grid-column: 1 / -1; }
 .a-real.deshacer { background: var(--card2); color: var(--ok); }
@@ -1244,9 +1245,22 @@ function crearCard(d) {
       acc.appendChild(btnCot);
 
       const btnEnv = document.createElement("button");
-      btnEnv.className = "a-env";
-      btnEnv.textContent = externoDe(d) ? "📨 A otro ✔" : "📨 Enviar a";
-      btnEnv.addEventListener("click", () => { if (valor() && !d.precio) d.precio = valor(); enviarAOtro(d); });
+      btnEnv.className = "a-env" + (externoDe(d) ? " cancelar" : "");
+      btnEnv.textContent = externoDe(d) ? "❌ Cancelar a otro" : "📨 Enviar a";
+      btnEnv.addEventListener("click", async () => {
+        if (externoDe(d)) {
+          // Cancelar: ya no está enviado a otro conductor (se actualiza al instante)
+          d.externo = ""; d.externo_precio = ""; d.externo_tel = ""; render();
+          toast("❌ Cancelado · ya no está enviado a otro conductor");
+          try {
+            const r = await jsonp(Object.assign({ clave: clave() }, { action: "externo", id: d.id, quitar: "1", precio: "" }));
+            if (!(r && r.ok)) toast("⚠️ Cancelado aquí, pero la hoja aún no lo guarda. Hay que publicar el Apps Script.");
+          } catch (e) { toast("⚠️ Cancelado aquí; sin conexión para guardarlo en la hoja."); }
+          return;
+        }
+        if (valor() && !d.precio) d.precio = valor();
+        enviarAOtro(d);
+      });
       acc.appendChild(btnEnv);
 
       // Copiar el servicio completo (texto) para reenviarlo al cliente o a otra persona
@@ -1276,9 +1290,18 @@ function crearCard(d) {
     }
 
     const btnCal = document.createElement("button");
-    btnCal.className = "a-cal" + (agendado(d) ? " hecho" : "");
-    btnCal.textContent = agendado(d) ? "✅ Agendado" : "📅 Agendar";
-    btnCal.addEventListener("click", () => { if (!agendado(d)) agendar(d, btnCal); });
+    btnCal.className = "a-cal" + (agendado(d) ? " cancelar" : "");
+    btnCal.textContent = agendado(d) ? "❌ Cancelar agenda" : "📅 Agendar";
+    btnCal.addEventListener("click", async () => {
+      if (!agendado(d)) { agendar(d, btnCal); return; }
+      // Cancelar la agenda: se quita al instante
+      d.notas = ""; render();
+      toast("❌ Agenda cancelada");
+      try {
+        const r = await jsonp(Object.assign({ clave: clave() }, { action: "desagendar", id: d.id }));
+        if (!(r && r.ok)) toast("⚠️ Cancelado aquí, pero la hoja aún no lo guarda. Hay que publicar el Apps Script.");
+      } catch (e) { toast("⚠️ Cancelado aquí; sin conexión para guardarlo en la hoja."); }
+    });
     acc.appendChild(btnCal);
 
     const btnRuta = crearA("a-sec", "🧭 Ruta", d.ruta || "#");

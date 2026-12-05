@@ -117,6 +117,7 @@ function doGet(e) {
     if (p.api === 'listar') return jsonp(cb, { ok: true, empresa: EMPRESA, admin: esAdmin, filas: listarSolicitudes(esAdmin) });
     if (p.api === 'finanzas') { if (!esAdmin) return jsonp(cb, { error: 'solo-admin' }); return jsonp(cb, { ok: true, filas: finListar() }); }
     if (p.action === 'agendar') return jsonp(cb, agendarPorId(p.id));
+    if (p.action === 'desagendar') return jsonp(cb, desagendarPorId(p.id));
     if (p.action === 'precio') { if (!esAdmin) return jsonp(cb, { error: 'solo-admin' }); return jsonp(cb, fijarValor(p.id, COL_PRECIO, Number(p.valor) || '')); }
     if (p.action === 'acepto') return jsonp(cb, fijarValor(p.id, COL_ACEPTO, p.valor));
     if (p.action === 'realizar') return jsonp(cb, fijarValor(p.id, COL_REALIZADO, (p.valor === 'No' || p.valor === '') ? '' : 'Sí'));
@@ -243,6 +244,36 @@ function agendarPorId(id) {
   const txt = '✅ Agendado ' + Utilities.formatDate(ev.getStartTime(), 'America/Bogota', 'dd/MM/yyyy HH:mm');
   notaCell.setValue(txt);
   return { ok: true, nota: txt };
+}
+
+// Cancelar la agenda: destilda la casilla Agendar, limpia la nota y borra el evento del calendario.
+function desagendarPorId(id) {
+  const r = filaPorId(id);
+  if (!r) return { error: 'no encontrado' };
+  const d = filaComoObjeto(r.hoja, r.fila);
+  try { borrarEventoCalendario(d); } catch (e) {}
+  r.hoja.getRange(r.fila, COL_AGENDAR).setValue(false);
+  r.hoja.getRange(r.fila, COL_NOTAS).setValue('');
+  return { ok: true };
+}
+
+// Busca y borra el evento de este trasteo en el Google Calendar (por título y día).
+function borrarEventoCalendario(d) {
+  const cal = CalendarApp.getDefaultCalendar();
+  const titulo = '🚚 Trasteo – ' + (d.nombre || 'Cliente');
+  let dia;
+  if (d.fecha instanceof Date) dia = new Date(d.fecha.getTime());
+  else {
+    const p = String(d.fecha || '').split('-');
+    if (p.length !== 3) return;
+    dia = new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+  const desde = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), 0, 0, 0);
+  const hasta = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() + 1, 0, 0, 0);
+  const evs = cal.getEvents(desde, hasta);
+  for (let i = 0; i < evs.length; i++) {
+    if (evs[i].getTitle() === titulo) { try { evs[i].deleteEvent(); } catch (e) {} }
+  }
 }
 
 // Para probar desde el editor: elige "probar" arriba y toca ▶ Ejecutar. Debe aparecer una fila de prueba.
