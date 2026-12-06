@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>Transportes Don Ramón</title>
-<meta name="build" content="1796561266">
+<meta name="build" content="1796566121">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1796561266";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1796566121";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="description" content="Cotiza tu trasteo con Transportes Don Ramón: llena tus datos y envíalos por WhatsApp.">
 <meta property="og:title" content="Transportes Don Ramón · Cotiza tu trasteo">
@@ -422,7 +422,7 @@ const CONFIG = {
   empresa: {
     nombre: "Transportes Don Ramón",
     eslogan: "Trasteos y fletes · Medellín, Antioquia y todo el país",
-    intro: "Llena los datos de tu trasteo y envíalos por WhatsApp. Te respondemos con la cotización.",
+    intro: "",   // (vacío: el llamado verde de arriba ya lo dice, para no repetir)
     logo: "logo.jpg",                     // archivo del logo (cuadrado)
   },
   whatsapp: "573246779520",                      // indicativo + número, sin + ni espacios
@@ -522,7 +522,8 @@ const CONFIG = {
   document.title = C.empresa.nombre;
   el("cfgNombre").textContent = C.empresa.nombre;
   el("cfgEslogan").textContent = C.empresa.eslogan;
-  el("cfgIntro").textContent = C.empresa.intro;
+  el("cfgIntro").textContent = C.empresa.intro || "";
+  el("cfgIntro").hidden = !C.empresa.intro;
   el("cfgLogo").src = C.empresa.logo; el("cfgLogo").alt = "Logo de " + C.empresa.nombre;
   el("favicon").href = C.empresa.logo;
   el("cfgAcepto").textContent = "He leído y acepto las políticas y condiciones de " + C.empresa.nombre + ".";
