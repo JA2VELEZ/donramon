@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>Transportes Don Ramón</title>
-<meta name="build" content="1796574071">
+<meta name="build" content="1796574812">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1796574071";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1796574812";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="description" content="Cotiza tu trasteo con Transportes Don Ramón: llena tus datos y envíalos por WhatsApp.">
 <meta property="og:title" content="Transportes Don Ramón · Cotiza tu trasteo">
 <meta property="og:description" content="Llena los datos de tu trasteo y te enviamos la cotización por WhatsApp. Medellín, Antioquia y todo el país.">
 <meta property="og:image" content="https://transportesdonramon.com/publicidad/vista-previa.jpg">
-<meta property="og:image:width" content="1796574071">
-<meta property="og:image:height" content="1796574071">
+<meta property="og:image:width" content="1796574812">
+<meta property="og:image:height" content="1796574812">
 <meta property="og:url" content="https://transportesdonramon.com/">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#c3f21f">
@@ -207,6 +207,9 @@ details.mas-stop > summary::-webkit-details-marker { display: none; }
 details.mas-stop > summary small { font-weight: 500; opacity: .7; }
 details.mas-stop[open] > summary { color: var(--fg); }
 .mas-stop-body { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+details.mas-seccion { background: var(--field); border-radius: 18px; padding: 4px 16px; margin: 4px 0; }
+details.mas-seccion > summary { color: var(--fg); font-size: 1rem; }
+details.mas-seccion[open] { padding-bottom: 14px; }
 .leaflet-container { font: inherit; }
 /* Políticas */
 .terms { background: var(--field); border-radius: 18px; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; border: 2px solid transparent; }
@@ -364,13 +367,17 @@ dialog.lightbox img { max-width: calc(100vw - 24px); max-height: calc(100dvh - 9
       <div class="chips pay-row" id="modo" data-single>
       </div>
 
-      <h2>Opciones</h2>
-      <div class="chips pay-row" id="extras">
-      </div>
-
-      <h2>💳 Forma de pago</h2>
-      <div class="chips pay-row" id="pago" data-single>
-      </div>
+      <details class="mas-stop mas-seccion" id="masOpciones">
+        <summary>➕ Embalaje, armado y forma de pago <small>(opcional)</small></summary>
+        <div class="mas-stop-body">
+          <h2 style="margin:4px 0 0">Opciones</h2>
+          <div class="chips pay-row" id="extras">
+          </div>
+          <h2>💳 Forma de pago</h2>
+          <div class="chips pay-row" id="pago" data-single>
+          </div>
+        </div>
+      </details>
 
       <h2>📋 Políticas y condiciones</h2>
       <div class="terms" id="termsBox">
