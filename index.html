@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>Transportes Don Ramón</title>
-<meta name="build" content="1796172844">
+<meta name="build" content="1796561266">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1796172844";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1796561266";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="description" content="Cotiza tu trasteo con Transportes Don Ramón: llena tus datos y envíalos por WhatsApp.">
 <meta property="og:title" content="Transportes Don Ramón · Cotiza tu trasteo">
@@ -314,7 +314,7 @@ dialog.lightbox img { max-width: calc(100vw - 24px); max-height: calc(100dvh - 9
         </div>
         <div class="field" data-req>
           <label for="hora">🕒 Hora</label>
-          <input id="hora" type="time" step="900">
+          <select id="hora"><option value="" disabled selected>Elige la hora</option></select>
           <span class="err-msg">Elige la hora.</span>
         </div>
       </div>
@@ -975,6 +975,29 @@ $("vehicles").addEventListener("click", (e) => {
 const pad = (n) => String(n).padStart(2, "0");
 const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 $("fecha").min = isoDate(new Date());
+// Rellena el desplegable de horas (cada 30 min, de 5:00 a. m. a 10:00 p. m.)
+// Es más confiable que el selector de hora del teléfono (que en Facebook/WhatsApp a veces cierra la página).
+(function () {
+  const sel = $("hora");
+  for (let mins = 5 * 60; mins <= 22 * 60; mins += 30) {
+    const h = Math.floor(mins / 60), m = mins % 60, val = pad(h) + ":" + pad(m);
+    const o = document.createElement("option");
+    o.value = val; o.textContent = horaBonita(val);
+    sel.appendChild(o);
+  }
+})();
+// Selecciona una hora exacta aunque no esté en la lista (p. ej. "Ya mismo" a las 7:44)
+function setHora(val) {
+  const sel = $("hora");
+  if (![...sel.options].some((o) => o.value === val)) {
+    const o = document.createElement("option");
+    o.value = val; o.textContent = horaBonita(val);
+    const ref = [...sel.options].find((x) => x.value && x.value > val);
+    ref ? sel.insertBefore(o, ref) : sel.appendChild(o);
+  }
+  sel.value = val;
+}
+
 // "Ya mismo" pone la fecha y la hora actuales; "Hoy" solo la fecha.
 let yaMismo = false;
 const chipDia = (k) => $("dayChips").querySelector(`[data-day="${k}"]`);
@@ -991,7 +1014,7 @@ $("dayChips").addEventListener("click", (e) => {
   $("fecha").value = isoDate(ahora);
   if (c.dataset.day === "now") {
     yaMismo = true;
-    $("hora").value = `${pad(ahora.getHours())}:${pad(ahora.getMinutes())}`;
+    setHora(`${pad(ahora.getHours())}:${pad(ahora.getMinutes())}`);
   } else {
     yaMismo = false;
   }
