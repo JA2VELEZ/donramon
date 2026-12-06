@@ -230,6 +230,12 @@ dialog#modalAgregar::backdrop { background: rgba(0,0,0,.7); }
 .fin-ver:hover { background: var(--field-hover, var(--card2)); }
 .fin-servicios { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
 .fin-servicios .card { margin: 0; }
+.fin-editar-g { background: var(--card2); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font: inherit; font-weight: 800; font-size: .9rem; cursor: pointer; margin-top: 4px; width: 100%; }
+.fin-gbox { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.fin-glist { display: flex; flex-direction: column; gap: 6px; }
+.fin-gneto { display: flex; justify-content: space-between; align-items: center; font-weight: 800; padding-top: 4px; }
+.fin-gneto b { color: var(--accent); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.fin-gguardar { width: 100%; background: var(--accent); color: var(--ink); border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: .92rem; padding: 12px; cursor: pointer; }
 /* Tarjeta archivada: atenuada */
 .card.archivada { opacity: .6; }
 .card.archivada .cliente::after { content: " · 🗄️ archivada"; color: var(--muted); font-size: .8rem; font-weight: 700; }
@@ -897,6 +903,56 @@ function gastosDe(blk) {
   });
   return { total: total, detalle: partes.join(" · ") };
 }
+// ---- Editor de gastos dentro de Finanzas (por día) ----
+// Convierte el texto "Diésel $50.000 · Peajes $38.000" en filas editables
+function finParseDetalle(det) {
+  const out = [];
+  String(det || "").split(" · ").forEach((p) => {
+    const m = p.match(/^(.*)\s\$([\d.]+)\s*$/);
+    if (m) out.push({ con: m[1].trim(), mon: Number(m[2].replace(/\D/g, "")) || 0 });
+  });
+  return out;
+}
+function finGastoRow(list, recalc, con, mon) {
+  const row = document.createElement("div");
+  row.className = "cq-gasto";
+  row.innerHTML = `<input class="cq-g-con" placeholder="Concepto (ej: diésel)">
+    <span class="cq-g-cur">$</span>
+    <input class="cq-g-mon" inputmode="numeric" placeholder="0">
+    <button type="button" class="cq-g-del" aria-label="Quitar gasto">×</button>`;
+  if (con) row.querySelector(".cq-g-con").value = con;
+  const monI = row.querySelector(".cq-g-mon");
+  if (mon) monI.value = num(mon);
+  monI.addEventListener("input", () => { const n = monI.value.replace(/\D/g, ""); monI.value = n ? num(n) : ""; recalc(); });
+  row.querySelector(".cq-g-con").addEventListener("input", recalc);
+  row.querySelector(".cq-g-del").addEventListener("click", () => { row.remove(); recalc(); });
+  list.appendChild(row);
+}
+function finGastosTotal(list) {
+  let total = 0; const partes = [];
+  list.querySelectorAll(".cq-gasto").forEach((r) => {
+    const m = Number((r.querySelector(".cq-g-mon").value || "").replace(/\D/g, "")) || 0;
+    if (m > 0) { total += m; const con = r.querySelector(".cq-g-con").value.trim(); partes.push((con || "Gasto") + " $" + num(m)); }
+  });
+  return { total: total, detalle: partes.join(" · ") };
+}
+async function finGuardarGastos(d, gbox) {
+  const list = gbox.querySelector(".fin-glist");
+  const g = finGastosTotal(list);
+  const esMias = FIN_LIBRO === "mias";
+  const neto = d.servicios - g.total;
+  const conductor = esMias ? 0 : Math.round(neto * 0.30);
+  const propietario = esMias ? neto : (neto - conductor);
+  const datos = { fecha: d.fecha, dia: fechaLarga(d.fecha), libro: FIN_LIBRO,
+    servicios: d.servicios, gastos: g.total, detalle: g.detalle,
+    neto: neto, conductor: conductor, propietario: propietario };
+  const r = await accion({ action: "fin-guardar", datos: JSON.stringify(datos) }, "💾 Gastos guardados en " + nombreCartera(FIN_LIBRO));
+  if (r && r.ok) {
+    FIN = (FIN || []).filter((x) => !(x.fecha === d.fecha && (x.libro || "general") === FIN_LIBRO));
+    FIN.push({ fecha: d.fecha, libro: FIN_LIBRO, servicios: d.servicios, gastos: g.total, detalle: g.detalle, neto: neto, conductor: conductor, propietario: propietario });
+    render();
+  }
+}
 function recalcCuadre(fecha) {
   const box = document.querySelector('.cuadre[data-fecha="' + fecha + '"]');
   if (!box) return;
@@ -1091,9 +1147,32 @@ function renderFinanzas(box) {
       <div class="fin-r prop"><span>Dueño (70%)</span><b>$${num(d.propietario)}</b></div>`}
       ${nServ ? `<button type="button" class="fin-ver" data-fecha="${d.fecha}">👁️ Ver los ${nServ} servicio${nServ > 1 ? "s" : ""} de este día</button>
       <div class="fin-servicios" data-fecha="${d.fecha}" hidden></div>` : ""}
+      <button type="button" class="fin-editar-g" data-fecha="${d.fecha}">✏️ Restar / editar gastos</button>
+      <div class="fin-gbox" data-fecha="${d.fecha}" hidden></div>
     </div>`;
   });
   box.innerHTML = html;
+  // Editar/restar gastos directamente desde Finanzas (por día) y guardar
+  box.querySelectorAll(".fin-editar-g").forEach((btn) => btn.addEventListener("click", () => {
+    const d = filas.find((x) => x.fecha === btn.dataset.fecha); if (!d) return;
+    const gbox = btn.nextElementSibling;
+    if (!gbox.hidden) { gbox.hidden = true; gbox.innerHTML = ""; btn.textContent = "✏️ Restar / editar gastos"; return; }
+    gbox.innerHTML = `<div class="fin-glist"></div>
+      <button type="button" class="fin-gadd cq-gadd">➕ Agregar gasto</button>
+      <div class="fin-gneto"><span>${esMias ? "Para ti (todo)" : "Queda (servicios − gastos)"}</span><b>$${num(d.servicios)}</b></div>
+      <button type="button" class="fin-gguardar">💾 Guardar gastos del día</button>`;
+    const list = gbox.querySelector(".fin-glist");
+    const netoB = gbox.querySelector(".fin-gneto b");
+    const recalc = () => { const g = finGastosTotal(list); netoB.textContent = "$" + num(d.servicios - g.total); };
+    const existentes = finParseDetalle(d.detalle);
+    if (existentes.length) existentes.forEach((x) => finGastoRow(list, recalc, x.con, x.mon));
+    else finGastoRow(list, recalc, "", 0);
+    recalc();
+    gbox.querySelector(".fin-gadd").addEventListener("click", () => finGastoRow(list, recalc, "", 0));
+    gbox.querySelector(".fin-gguardar").addEventListener("click", () => finGuardarGastos(d, gbox));
+    gbox.hidden = false;
+    btn.textContent = "🙈 Cerrar gastos";
+  }));
   // Botón "Ver servicios": muestra/oculta los servicios realizados que forman la suma del día
   box.querySelectorAll(".fin-ver").forEach((btn) => btn.addEventListener("click", () => {
     const cont = btn.nextElementSibling;
