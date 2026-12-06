@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>Transportes Don Ramón</title>
-<meta name="build" content="1796574812">
+<meta name="build" content="1796576990">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1796574812";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1796576990";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="description" content="Cotiza tu trasteo con Transportes Don Ramón: llena tus datos y envíalos por WhatsApp.">
 <meta property="og:title" content="Transportes Don Ramón · Cotiza tu trasteo">
 <meta property="og:description" content="Llena los datos de tu trasteo y te enviamos la cotización por WhatsApp. Medellín, Antioquia y todo el país.">
 <meta property="og:image" content="https://transportesdonramon.com/publicidad/vista-previa.jpg">
-<meta property="og:image:width" content="1796574812">
-<meta property="og:image:height" content="1796574812">
+<meta property="og:image:width" content="1796576990">
+<meta property="og:image:height" content="1796576990">
 <meta property="og:url" content="https://transportesdonramon.com/">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#c3f21f">
@@ -650,6 +650,10 @@ function buildStop(p, nombre) {
     fieldHTML(`${p}Mun`, "Municipio", `<select id="${p}Mun"></select>`, "Elige el municipio.") +
     fieldHTML(`${p}MunOtro`, "¿Cuál municipio?", `<input id="${p}MunOtro" placeholder="Escribe el municipio">`, "Escribe el municipio.") +
     fieldHTML(`${p}Dir`, `Dirección de ${nombre}`, `<input id="${p}Dir" placeholder="${p === "o" ? "Ej. Cra 70 # 30-45, apto 302" : "Ej. Cl 10 Sur # 43-20, casa 5"}">`, `Escribe la dirección de ${nombre}. Si no la sabes, escribe un punto de referencia.`) +
+    `<div class="row">` +
+      fieldHTML(`${p}PisoNum`, "🏢 Piso", `<input id="${p}PisoNum" inputmode="numeric" maxlength="3" placeholder="Ej. 1">`, "Escribe el número del piso.") +
+      fieldHTML(`${p}Piso`, "Acceso", `<select id="${p}Piso"></select>`, "Elige escaleras o ascensor.") +
+    `</div>` +
     `<div class="mapbox">
       <button type="button" class="chip map-open" id="${p}MapBtn" aria-expanded="false">🗺️ Marcar en el mapa <small style="font-weight:500;opacity:.7">(opcional)</small></button>
       <div class="mapbox" id="${p}MapWrap" hidden>
@@ -672,13 +676,9 @@ function buildStop(p, nombre) {
       </div>
       <p class="map-status" id="${p}MapStatus" role="status"></p>
     </div>` +
-    `<details class="mas-stop" id="${p}Mas"><summary>➕ Barrio, piso o ascensor <small>(opcional)</small></summary><div class="mas-stop-body">` +
+    `<details class="mas-stop" id="${p}Mas"><summary>➕ Agregar barrio o sector <small>(opcional)</small></summary><div class="mas-stop-body">` +
       fieldHTML(`${p}Bar`, "Barrio o sector", `<select id="${p}Bar"></select>`, "", false) +
       fieldHTML(`${p}BarOtro`, "Barrio, sector o vereda", `<input id="${p}BarOtro" placeholder="Escribe el barrio, sector o vereda">`, "", false) +
-      `<div class="row">` +
-        fieldHTML(`${p}PisoNum`, "🏢 Piso", `<input id="${p}PisoNum" inputmode="numeric" maxlength="3" placeholder="Ej. 1">`, "", false) +
-        fieldHTML(`${p}Piso`, "Acceso", `<select id="${p}Piso"></select>`, "", false) +
-      `</div>` +
     `</div></details>` +
     `</div>`;
 
