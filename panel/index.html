@@ -226,6 +226,10 @@ dialog#modalAgregar::backdrop { background: rgba(0,0,0,.7); }
 .fin-r.neto { border-top: 1px solid var(--line); padding-top: 7px; }
 .fin-r.neto b, .fin-r.prop b { color: var(--accent); font-size: 1.05rem; }
 .fin-det { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.fin-ver { background: var(--card2); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font: inherit; font-weight: 800; font-size: .9rem; cursor: pointer; margin-top: 4px; width: 100%; }
+.fin-ver:hover { background: var(--field-hover, var(--card2)); }
+.fin-servicios { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.fin-servicios .card { margin: 0; }
 /* Tarjeta archivada: atenuada */
 .card.archivada { opacity: .6; }
 .card.archivada .cliente::after { content: " · 🗄️ archivada"; color: var(--muted); font-size: .8rem; font-weight: 700; }
@@ -1074,6 +1078,7 @@ function renderFinanzas(box) {
       <div class="fin-r prop"><span>Ganancia (70%)</span><b>$${num(t.prop)}</b></div>`}
     </div>`;
   filas.forEach((d) => {
+    const nServ = DATOS.filter((x) => realizado(x) && carteraDe(x) === FIN_LIBRO && String(x.fecha || "").slice(0, 10) === d.fecha).length;
     html += `<div class="fin-card">
       <div class="fin-f"><span>${esc(fechaLarga(d.fecha))}</span>${d.guardado ? `<button type="button" class="fin-del" data-fecha="${d.fecha}" data-libro="${FIN_LIBRO}" aria-label="Quitar gastos guardados">🗑️ gastos</button>` : ""}</div>
       <div class="fin-r"><span>Servicios</span><b>$${num(d.servicios)}</b></div>
@@ -1084,9 +1089,24 @@ function renderFinanzas(box) {
         : `<div class="fin-r neto"><span>Queda</span><b>$${num(d.neto)}</b></div>
       <div class="fin-r"><span>Conductor (30%)</span><b>$${num(d.conductor)}</b></div>
       <div class="fin-r prop"><span>Dueño (70%)</span><b>$${num(d.propietario)}</b></div>`}
+      ${nServ ? `<button type="button" class="fin-ver" data-fecha="${d.fecha}">👁️ Ver los ${nServ} servicio${nServ > 1 ? "s" : ""} de este día</button>
+      <div class="fin-servicios" data-fecha="${d.fecha}" hidden></div>` : ""}
     </div>`;
   });
   box.innerHTML = html;
+  // Botón "Ver servicios": muestra/oculta los servicios realizados que forman la suma del día
+  box.querySelectorAll(".fin-ver").forEach((btn) => btn.addEventListener("click", () => {
+    const cont = btn.nextElementSibling;
+    if (!cont) return;
+    if (!cont.hidden) { cont.hidden = true; cont.innerHTML = ""; btn.textContent = btn.textContent.replace("🙈 Ocultar", "👁️ Ver"); return; }
+    cont.innerHTML = "";
+    const servs = DATOS
+      .filter((x) => realizado(x) && carteraDe(x) === FIN_LIBRO && String(x.fecha || "").slice(0, 10) === btn.dataset.fecha)
+      .sort((a, b) => minHora(a.hora) - minHora(b.hora));
+    servs.forEach((d) => cont.appendChild(crearCard(d)));
+    cont.hidden = false;
+    btn.textContent = "🙈 Ocultar los servicios de este día";
+  }));
   cablearFinSel(box);
   box.querySelectorAll(".fin-del").forEach((btn) => btn.addEventListener("click", async () => {
     if (!confirm("¿Quitar los gastos guardados del " + btn.dataset.fecha + "?\n(Los servicios realizados se siguen mostrando; solo se borran los gastos de ese día.)")) return;
