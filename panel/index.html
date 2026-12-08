@@ -303,8 +303,9 @@ const PANEL = {
       <button data-v="finanzas" class="v-admin" aria-pressed="false">💰 Finanzas</button>
     </div>
     <div class="filtros" id="filtros">
-      <button data-f="todas" aria-pressed="true">Todas</button>
-      <button data-f="hoy" aria-pressed="false">Hoy</button>
+      <button data-f="deldia" aria-pressed="true">📥 Hoy</button>
+      <button data-f="todas" aria-pressed="false">Todas</button>
+      <button data-f="hoy" aria-pressed="false">📅 Para hoy</button>
       <button data-f="pendientes" aria-pressed="false">Por cotizar</button>
       <button data-f="aceptadas" aria-pressed="false">Aceptadas</button>
       <button data-f="agendadas" aria-pressed="false">Agendadas</button>
@@ -362,7 +363,7 @@ const PANEL = {
 
 <script>
 const $ = (id) => document.getElementById(id);
-let DATOS = [], FILTRO = "todas", VISTA = "lista", ADMIN = false, BUSQUEDA = "";
+let DATOS = [], FILTRO = "deldia", VISTA = "lista", ADMIN = false, BUSQUEDA = "";
 let FIN = null, FIN_CARGANDO = false, FIN_LIBRO = "mias"; // cierres de finanzas (se cargan desde la hoja)
 let CAL_MES = null, CAL_DIA = null; // mes mostrado (YYYY-MM) y día seleccionado (YYYY-MM-DD) en el Calendario
 // 🏷️ Nombres de las dos cuentas (vehículos). Cambia aquí el texto si cambia el vehículo.
@@ -609,6 +610,7 @@ function pasaFiltro(d) {
   if (FILTRO === "rechazadas") return rechazada(d);
   if (archivada(d)) return false; // las archivadas solo salen en su filtro
   if (rechazada(d)) return false; // las rechazadas (no aceptó) no saturan la lista
+  if (FILTRO === "deldia") return String(d.recibido || "").slice(0, 10) === hoyISO(); // las que entraron hoy
   if (FILTRO === "hoy") return (d.fecha || "") === hoyISO() || (!d.fecha && d.ya_mismo === "Sí");
   if (FILTRO === "pendientes") return !d.precio;
   if (FILTRO === "aceptadas") return d.acepto === "Sí";
@@ -667,8 +669,13 @@ function render() {
   // Vista Lista
   if (q) return renderBusqueda(box, q);
   const lista = DATOS.filter(pasaFiltro);
-  if (!lista.length) { box.innerHTML = '<p class="vacio">No hay solicitudes en este filtro.</p>'; return; }
+  if (!lista.length) {
+    const msg = FILTRO === "deldia" ? "Hoy todavía no ha entrado ningún servicio. Toca «Todas» para ver los anteriores." : "No hay solicitudes en este filtro.";
+    box.innerHTML = '<p class="vacio">' + msg + '</p>'; return;
+  }
   if (FILTRO === "archivadas" || FILTRO === "rechazadas") return renderPorDia(box, lista);
+  // Las que entran hoy: la más reciente arriba
+  if (FILTRO === "deldia") lista.sort((a, b) => String(b.recibido || "").localeCompare(String(a.recibido || "")));
   lista.forEach((d) => box.appendChild(crearCard(d)));
 }
 
