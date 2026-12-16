@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Panel Don Ramón</title>
-<meta name="build" content="1797460719">
+<meta name="build" content="1797462671">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1797460719";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1797462671";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141414">
@@ -544,12 +544,14 @@ function bloqueLugarCliente(d, p, titulo) {
   L.push("🌎 Departamento: " + (d[p + "_departamento"] || ""));
   L.push("🌆 Municipio: " + (d[p + "_municipio"] || ""));
   L.push("🏡 Barrio / sector: " + (d[p + "_barrio"] || ""));
-  L.push("🏠 Dirección: " + (d[p + "_direccion"] || "marcada en el mapa 📌"));
+  // La dirección va como enlace de Google Maps (azul): al tocarla se abre el lugar en Maps.
+  const dirTxt = String(d[p + "_direccion"] || "").replace(/\s*\(aprox\.[^)]*\)\s*/i, " ").trim();
+  let enlace = "";
+  if (dirTxt) enlace = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([dirTxt, d[p + "_barrio"], d[p + "_municipio"], d[p + "_departamento"], "Colombia"].filter(Boolean).join(", "));
+  else if (d[p + "_mapa"]) enlace = d[p + "_mapa"];
+  L.push("🏠 Dirección: " + (enlace || "marcada en el mapa 📌"));
   if (d[p + "_piso"]) L.push("🏢 Piso: " + d[p + "_piso"]);
   if (d[p + "_tipo_acceso"]) L.push("🚪 Acceso: " + d[p + "_tipo_acceso"]);
-  // Dirección completa en una sola línea, como texto para copiar. Sin enlaces.
-  const dirTxt = String(d[p + "_direccion"] || "").replace(/\s*\(aprox\.[^)]*\)\s*/i, " ").trim();
-  if (dirTxt) L.push("📋 Dirección (para copiar): " + [dirTxt, d[p + "_barrio"], d[p + "_municipio"]].filter(Boolean).join(", "));
   return L;
 }
 function mensajeConductor(d) {
