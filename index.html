@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>Transportes Don Ramón</title>
-<meta name="build" content="1797462671">
+<meta name="build" content="1797508268">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1797462671";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1797508268";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="description" content="Cotiza tu trasteo con Transportes Don Ramón: llena tus datos y envíalos por WhatsApp.">
 <meta property="og:title" content="Transportes Don Ramón · Cotiza tu trasteo">
 <meta property="og:description" content="Llena los datos de tu trasteo y te enviamos la cotización por WhatsApp. Medellín, Antioquia y todo el país.">
 <meta property="og:image" content="https://transportesdonramon.com/publicidad/vista-previa.jpg">
-<meta property="og:image:width" content="1797462671">
-<meta property="og:image:height" content="1797462671">
+<meta property="og:image:width" content="1797508268">
+<meta property="og:image:height" content="1797508268">
 <meta property="og:url" content="https://transportesdonramon.com/">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#c3f21f">
@@ -905,26 +905,11 @@ function rutaCompleta() {
   return u.toString();
 }
 
-// Dirección escrita completa y limpia, en una sola línea: "calle, barrio, municipio" (para copiar y pegar)
-function direccionCompleta(p) {
-  const dir = v(p + "Dir").replace(/\s*\(aprox\.[^)]*\)\s*/i, " ").trim();
-  if (!dir) return "";
-  const mun = $(p + "Mun").value === OTRO ? v(p + "MunOtro") : $(p + "Mun").value;
-  const barSel = $(p + "Bar");
-  const bar = ($("f-" + p + "Bar").hidden || barSel.value === OTRO) ? v(p + "BarOtro") : barSel.value;
-  return [dir, bar, mun].filter(Boolean).join(", ");
+function mapLine(p) {
+  const url = enlaceMapa(p);
+  if (!url) return [];
+  return [tienePunto(p) ? `📌 Ubicación en el mapa: ${url}` : `📌 Ver en Google Maps: ${url}`];
 }
-
-// Enlace de Google Maps para la línea de dirección: busca la dirección escrita;
-// si solo marcó el mapa, usa el pin; si pegó un enlace, ese enlace.
-function enlaceDireccion(p) {
-  const dir = direccionCompleta(p);
-  if (dir) return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([dir, $(p + "Dep").value, "Colombia"].filter(Boolean).join(", "));
-  if (coords[p]) return `https://www.google.com/maps?q=${coords[p].lat.toFixed(6)},${coords[p].lng.toFixed(6)}`;
-  if (v(p + "Link")) return v(p + "Link");
-  return "";
-}
-function mapLine(p) { return []; } // Ya no se agrega línea extra: la dirección va como enlace en su propia línea.
 
 function paradaActiva() { return !$("paradaBox").hidden; }
 
@@ -945,7 +930,7 @@ function stopLines(p) {
   if (dep && dep !== DEP_DEFECTO) L.push(`🌎 Departamento: ${dep}`);
   L.push(`🌆 Municipio: ${mun || (pt ? "ver mapa 📌" : "")}`);
   if (bar) L.push(`🏡 Barrio / sector: ${bar}`);
-  L.push(`🏠 Dirección: ${enlaceDireccion(p) || "—"}`);
+  L.push(`🏠 Dirección: ${v(p + "Dir") || (pt ? "marcada en el mapa 📌" : "")}`);
   if (piso) L.push(`🏢 Piso: ${piso}`);
   if (acceso) L.push(`🚪 Acceso: ${acceso}`);
   return [...L, ...mapLine(p)];
