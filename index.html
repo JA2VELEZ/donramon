@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>Transportes Don Ramón</title>
-<meta name="build" content="1797508268">
+<meta name="build" content="1797911129">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1797508268";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1797911129";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="description" content="Cotiza tu trasteo con Transportes Don Ramón: llena tus datos y envíalos por WhatsApp.">
 <meta property="og:title" content="Transportes Don Ramón · Cotiza tu trasteo">
 <meta property="og:description" content="Llena los datos de tu trasteo y te enviamos la cotización por WhatsApp. Medellín, Antioquia y todo el país.">
 <meta property="og:image" content="https://transportesdonramon.com/publicidad/vista-previa.jpg">
-<meta property="og:image:width" content="1797508268">
-<meta property="og:image:height" content="1797508268">
+<meta property="og:image:width" content="1797911129">
+<meta property="og:image:height" content="1797911129">
 <meta property="og:url" content="https://transportesdonramon.com/">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#c3f21f">
@@ -472,8 +472,10 @@ const CONFIG = {
     { nombre: "🛻 Camioneta", descripcion: "Para pocas cosas: una nevera, una lavadora, muebles pequeños o pocos elementos" },
   ],
   modalidades: [   // la primera viene marcada
+    { texto: "🚚 Solo transportar", descripcion: "Solo el transporte. El cliente se encarga de cargar y descargar." },
     { texto: "👷 Transporte + 1 ayudante", descripcion: "Una persona ayuda, junto con el cliente, a cargar y descargar." },
-    { texto: "👷👷 Transporte + 2 ayudantes", descripcion: "Dos personas se encargan del cargue y el descargue." },
+    // Opción de 2 ayudantes ocultada temporalmente. Para volver a activarla, quita el // de la línea de abajo:
+    // { texto: "👷👷 Transporte + 2 ayudantes", descripcion: "Dos personas se encargan del cargue y el descargue." },
   ],
   opciones: [                             // servicios adicionales (el cliente puede marcar varios)
     { valor: "Embalaje", texto: "📦 Necesito embalaje" },
@@ -1057,7 +1059,7 @@ function horaBonita(t) {
 }
 
 // Código corto del servicio: ddMM-HHmm-InicialRecogida-InicialEntrega-Modalidad
-// Modalidad: 1 = un ayudante · 2 = dos ayudantes · 3 = solo transporte
+// Modalidad: 0 = solo transporte · 1 = un ayudante · 2 = dos ayudantes
 function inicialLugar(p) {
   const munSel = $(p + "Mun");
   const mun = munSel.value === OTRO ? v(p + "MunOtro") : munSel.value;
@@ -1073,8 +1075,8 @@ function codigoServicio() {
   const ddMM = fParts.length === 3 ? fParts[2] + fParts[1] : "----";
   const HHmm = hora || "--:--";   // la hora conserva los dos puntos (ej. 14:30)
   const modo = (picked("modo")[0] || "").toLowerCase();
-  const nMod = /2|dos/.test(modo) ? "2" : "1";
-  const emoji = nMod === "2" ? "👷👷" : "👷";
+  const nMod = /2|dos/.test(modo) ? "2" : /solo|sin ayud/.test(modo) ? "0" : "1";
+  const emoji = nMod === "2" ? "👷👷" : nMod === "1" ? "👷" : "🚚";
   return `${ddMM}-${HHmm}-${inicialLugar("o")}${inicialLugar("d")}${nMod}${emoji}`;
 }
 

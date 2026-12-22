@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Panel Don Ramón</title>
-<meta name="build" content="1797508268">
+<meta name="build" content="1797911129">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1797508268";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1797911129";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141414">
@@ -355,7 +355,7 @@ const PANEL = {
       <label class="ed-full">Dirección<input id="edDDir"></label>
     </div>
     <div class="ed-grid">
-      <label>Modalidad<select id="edModo"><option value="Transporte + 1 ayudante">1 ayudante</option><option value="Transporte + 2 ayudantes">2 ayudantes</option></select></label>
+      <label>Modalidad<select id="edModo"><option value="🚚 Solo transportar">Solo transportar</option><option value="Transporte + 1 ayudante">1 ayudante</option><option value="Transporte + 2 ayudantes">2 ayudantes</option></select></label>
       <label>Precio<input id="edPrecio" inputmode="numeric"></label>
     </div>
     <label class="ed-full">Elementos<textarea id="edElementos" rows="3"></textarea></label>
@@ -551,7 +551,7 @@ function bloqueLugarCliente(d, p, titulo) {
   return L;
 }
 function mensajeConductor(d) {
-  const emoji = /2|dos/i.test(d.modalidad || "") ? "👷👷" : "👷";
+  const emoji = /2|dos/i.test(d.modalidad || "") ? "👷👷" : /solo|sin ayud/i.test(d.modalidad || "") ? "🚚" : "👷";
   let L = [
     "🚚 *SERVICIO ASIGNADO*",
     "🔖 *CÓDIGO: " + (d.codigo || "") + "*", "",
@@ -1233,7 +1233,7 @@ function renderAnalisis(box) {
   const diasNom = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
   const dow = {}; diasNom.forEach((x) => dow[x] = 0);
   const franjas = { "🌙 Madrugada (12am–6am)": 0, "🌅 Mañana (6am–12m)": 0, "☀️ Tarde (12m–6pm)": 0, "🌆 Noche (6pm–12am)": 0 };
-  const meses = {}, muni = {}, modal = { "1 ayudante": 0, "2 ayudantes": 0 };
+  const meses = {}, muni = {}, modal = { "Solo transporte": 0, "1 ayudante": 0, "2 ayudantes": 0 };
   todos.forEach((d) => {
     const m = String(d.fecha || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (m) {
@@ -1244,7 +1244,7 @@ function renderAnalisis(box) {
     const h = minHora(d.hora);
     if (h !== null) { const hr = Math.floor(h / 60); const f = hr < 6 ? 0 : hr < 12 ? 1 : hr < 18 ? 2 : 3; franjas[Object.keys(franjas)[f]]++; }
     const om = String(d.o_municipio || "").trim(); if (om) muni[om] = (muni[om] || 0) + 1;
-    if (/2|dos/i.test(d.modalidad || "")) modal["2 ayudantes"]++; else if (d.modalidad) modal["1 ayudante"]++;
+    if (/2|dos/i.test(d.modalidad || "")) modal["2 ayudantes"]++; else if (/solo|sin ayud/i.test(d.modalidad || "")) modal["Solo transporte"]++; else if (d.modalidad) modal["1 ayudante"]++;
   });
 
   box.innerHTML =
@@ -1269,7 +1269,7 @@ function crearCard(d) {
     if (d.ya_mismo === "Sí") chips.push('<span class="chip ya">⚡ Ya mismo</span>');
     if (d.acepto === "Sí") chips.push('<span class="chip ok">✅ Aceptó</span>');
     if (d.km) chips.push(`<span class="chip">🧭 ${d.km} km</span>`);
-    if (d.modalidad) chips.push(`<span class="chip">👥 ${/2|dos/i.test(d.modalidad) ? "2 ayud." : "1 ayud."}</span>`);
+    if (d.modalidad) chips.push(`<span class="chip">👥 ${/2|dos/i.test(d.modalidad) ? "2 ayud." : /solo|sin ayud/i.test(d.modalidad) ? "Solo" : "1 ayud."}</span>`);
     const choques = cruces(d);
     if (choques.length) chips.push('<span class="chip alerta">⚠️ Cruce de horario</span>');
     if (externoDe(d)) chips.push('<span class="chip otro">📨 A otro conductor</span>');
@@ -1656,7 +1656,7 @@ function abrirEditar(d) {
   $("edHora").value = /^\d{1,2}:\d{2}/.test(String(d.hora||"")) ? String(d.hora).slice(0,5) : "";
   $("edOMun").value = d.o_municipio || ""; $("edOBar").value = d.o_barrio || ""; $("edODir").value = d.o_direccion || "";
   $("edDMun").value = d.d_municipio || ""; $("edDBar").value = d.d_barrio || ""; $("edDDir").value = d.d_direccion || "";
-  $("edModo").value = /2|dos/i.test(d.modalidad||"") ? "Transporte + 2 ayudantes" : "Transporte + 1 ayudante";
+  $("edModo").value = /2|dos/i.test(d.modalidad||"") ? "Transporte + 2 ayudantes" : /solo|sin ayud/i.test(d.modalidad||"") ? "🚚 Solo transportar" : "Transporte + 1 ayudante";
   $("edPrecio").value = d.precio ? num(d.precio) : "";
   $("edElementos").value = d.elementos || "";
   $("edMsg").textContent = "";
