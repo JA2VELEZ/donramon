@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aceptar términos · Transportes Don Ramón</title>
+<meta name="build" content="1798500449">
+<script>
+// Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
+(function(){var B="1798500449";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+</script>
+<meta name="description" content="Acepta los términos y condiciones del servicio de Transportes Don Ramón: escribe tu nombre, tu teléfono y confirma.">
+<meta property="og:title" content="Aceptar términos y condiciones · Transportes Don Ramón">
+<meta property="og:description" content="Escribe tu nombre, tu teléfono y confirma que aceptas los términos y condiciones del servicio.">
+<meta property="og:image" content="https://transportesdonramon.com/logo.jpg">
+<meta property="og:url" content="https://transportesdonramon.com/terminos/">
+<meta name="theme-color" content="#c3f21f">
+<link rel="icon" href="../logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+  :root{
+    --acento:#c3f21f; --tinta:#141414; --fg:#1b1b1b; --muted:#6b6b6b;
+    --bg:#f3f4f0; --card:#ffffff; --line:#e3e4df; --campo:#f6f7f3; --ok:#1a8f4c; --danger:#d23b3b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Manrope",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5;-webkit-text-size-adjust:100%}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+  header{display:flex;align-items:center;gap:12px;padding:14px 2px 6px}
+  header img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
+  header .nom{font-weight:800;font-size:1.05rem;line-height:1.15}
+  header .slo{color:var(--muted);font-size:.8rem;font-weight:600}
+  .hero{background:var(--acento);color:var(--tinta);border-radius:20px;padding:18px 18px;margin:8px 0 14px}
+  .hero h1{margin:0 0 4px;font-size:1.3rem;line-height:1.2}
+  .hero p{margin:0;font-size:.92rem;font-weight:600;opacity:.85}
+  .card{background:var(--card);border-radius:20px;padding:16px 16px;margin-bottom:14px;border:1px solid var(--line)}
+  .card h2{margin:0 0 10px;font-size:1.05rem}
+  .terms{max-height:46vh;overflow-y:auto;border:1px solid var(--line);border-radius:14px;padding:4px 14px;background:var(--campo);font-size:.93rem}
+  .terms h3{font-size:1rem;margin:16px 0 6px}
+  .terms ol,.terms ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+  .terms p{margin:10px 0}
+  .terms .nota{background:#fff4f0;border:1px solid #f3c9bd;border-radius:10px;padding:8px 10px;color:#9a3b1f}
+  .terms .compromiso{background:#eef9e6;border:1px solid #cfe9b7;border-radius:10px;padding:8px 10px}
+  .scrollnota{font-size:.8rem;color:var(--muted);margin:8px 2px 0;font-weight:600}
+  label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 5px}
+  input[type=text],input[type=tel]{width:100%;background:var(--campo);border:2px solid var(--line);border-radius:12px;color:var(--fg);font:inherit;font-size:1.05rem;padding:13px 14px}
+  input:focus{outline:none;border-color:var(--acento)}
+  .field.error input{border-color:var(--danger);background:#fff5f5}
+  .err{color:var(--danger);font-size:.82rem;font-weight:700;margin:5px 2px 0;display:none}
+  .field.error .err{display:block}
+  .acepto{display:flex;gap:12px;align-items:flex-start;background:var(--campo);border:2px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:14px;cursor:pointer}
+  .acepto.error{border-color:var(--danger);background:#fff5f5}
+  .acepto input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:var(--ok)}
+  .acepto span{font-weight:600;font-size:.95rem}
+  .btn{width:100%;background:var(--acento);color:var(--tinta);border:0;border-radius:16px;font:inherit;font-weight:800;font-size:1.15rem;padding:16px;margin-top:16px;cursor:pointer;box-shadow:0 6px 0 #a8d617}
+  .btn:active{transform:translateY(2px);box-shadow:0 4px 0 #a8d617}
+  .ok-box{display:none;text-align:center;background:#eef9e6;border:1px solid #cfe9b7;border-radius:18px;padding:22px 18px;margin-top:14px}
+  .ok-box h2{margin:0 0 6px;color:var(--ok)}
+  .ok-box p{margin:0;font-weight:600}
+  .pie{text-align:center;color:var(--muted);font-size:.8rem;margin-top:18px}
+  .pie a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="../logo.jpg" alt="Logo de Transportes Don Ramón">
+    <div>
+      <div class="nom">Transportes Don Ramón</div>
+      <div class="slo">Trasteos y fletes · Medellín, Antioquia y todo el país</div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h1>Términos y condiciones del servicio</h1>
+    <p>Lee las condiciones, escribe tus datos y confirma que las aceptas. ✅</p>
+  </div>
+
+  <form id="form" novalidate>
+    <div class="card">
+      <h2>📋 Condiciones del servicio</h2>
+      <div class="terms" id="terms">
+        <p>En <b>Transportes Don Ramón</b> nos importa la seguridad de sus pertenencias. Para que su trasteo sea <b>organizado, rápido y seguro</b>, le pedimos tener en cuenta lo siguiente:</p>
+
+        <h3>1. Preparación de sus pertenencias</h3>
+        <ol>
+          <li><b>📦 Empaque resistente.</b> Use cajas de cartón grueso o bolsas de alta densidad. Refuerce el fondo de las cajas con cinta en forma de “H” para que no se abran con el peso.</li>
+          <li><b>🛋️ Protección de muebles.</b> Cubra los muebles con plástico burbuja, cobijas o vinipel para evitar rayones y golpes. Proteja especialmente esquinas y vidrios.</li>
+          <li><b>🚫 Sin elementos sueltos.</b> Todos los artículos deben ir empacados. Los objetos sueltos retrasan el cargue, dificultan el acomodo en el vehículo y pueden dañarse o perderse.</li>
+          <li><b>🏷️ Identificación.</b> Marque cada caja con el espacio al que pertenece (por ejemplo: Cocina) y escriba <b>“FRÁGIL”</b> en letra grande si el contenido es delicado.</li>
+          <li><b>🔩 Tornillería.</b> Al desarmar camas o mesas, guarde los tornillos en una bolsa y péguela con cinta al mismo mueble para facilitar el armado.</li>
+        </ol>
+
+        <h3>2. Electrodomésticos y artículos delicados</h3>
+        <p>Estos elementos deben estar <b>bien empacados y protegidos</b> antes de la llegada de nuestro personal:</p>
+        <ul>
+          <li><b>🧊 Nevera:</b> vacía, desconectada y descongelada desde el día anterior, limpia y seca. Asegure las puertas y bandejas con cinta y cúbrala con cobija, plástico burbuja o vinipel.</li>
+          <li><b>🧺 Lavadora:</b> sin agua, desconectada, con las mangueras y el cable sujetos con cinta. Cúbrala con cobija o vinipel para evitar rayones.</li>
+          <li><b>📺 Televisores:</b> en su caja original o envueltos con cobija gruesa o plástico burbuja, con protección especial en la pantalla. Se transportan siempre en posición vertical.</li>
+          <li><b>🍽️ Artículos delicados</b> (vajilla, vidrios, espejos, cuadros, lámparas y adornos): envueltos uno por uno en papel o plástico burbuja, dentro de cajas firmes y marcadas como <b>“FRÁGIL”</b>.</li>
+        </ul>
+        <p class="nota">⚠️ La empresa no se hace responsable por daños en electrodomésticos o artículos delicados que no estén debidamente empacados y protegidos por el cliente.</p>
+
+        <h3>3. Objetos de alto valor</h3>
+        <p>💰 Dinero, joyas, documentos importantes y equipos pequeños (celulares, tablets, portátiles) deben ser transportados <b>personalmente por el cliente</b>.</p>
+
+        <h3>4. Acceso y permisos</h3>
+        <ul>
+          <li>🏢 Los pasillos, escaleras y zonas de cargue deben estar despejados el día del servicio.</li>
+          <li>🛗 Si vive en edificio o conjunto, gestione con anticipación los permisos de la administración y reserve el ascensor de carga.</li>
+        </ul>
+
+        <h3>5. Entrega y revisión</h3>
+        <p>⌚ Al finalizar el servicio, el cliente debe <b>revisar de inmediato</b> sus pertenencias junto con el personal. <b>Una vez el personal logístico se retire, la empresa no se hace responsable por daños, faltantes o reclamaciones posteriores.</b></p>
+
+        <p class="compromiso">🚛 <b>Nuestro compromiso:</b> cuidar su patrimonio y brindarle un servicio ágil, seguro y eficiente.</p>
+      </div>
+      <p class="scrollnota">👆 Desliza para leer todas las condiciones.</p>
+    </div>
+
+    <div class="card">
+      <h2>✍️ Tus datos</h2>
+      <div class="field" id="f-nombre">
+        <label for="nombre">Nombre y apellido</label>
+        <input id="nombre" type="text" autocomplete="name" placeholder="Ej. Juana Pérez">
+        <p class="err">Escribe tu nombre.</p>
+      </div>
+      <div class="field" id="f-telefono">
+        <label for="telefono">Teléfono (WhatsApp)</label>
+        <input id="telefono" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Ej. 300 123 4567">
+        <p class="err">Escribe un teléfono válido.</p>
+      </div>
+
+      <label class="acepto" id="acepto-box" for="acepto">
+        <input type="checkbox" id="acepto">
+        <span>He leído y <b>acepto los términos y condiciones</b> del servicio de Transportes Don Ramón.</span>
+      </label>
+      <p class="err" id="acepto-err" style="margin-left:2px">Debes marcar que aceptas para continuar.</p>
+
+      <button type="submit" class="btn">✅ Enviar mi aceptación</button>
+    </div>
+
+    <div class="ok-box" id="okBox">
+      <h2>¡Gracias! ✅</h2>
+      <p id="okMsg">Se abrió WhatsApp con tu aceptación. Solo toca <b>enviar</b> para que nos llegue.</p>
+    </div>
+  </form>
+
+  <p class="pie">Transportes Don Ramón · <a href="https://transportesdonramon.com/">Ir al formulario completo de cotización</a></p>
+</div>
+
+<script>
+  var WHATSAPP = "573246779520";
+  var EMPRESA = "Transportes Don Ramón";
+  var $ = function(id){ return document.getElementById(id); };
+
+  function marcar(id, malo){
+    var f = $(id); if(!f) return;
+    f.classList.toggle("error", malo);
+  }
+
+  function fechaHora(){
+    try{
+      return new Date().toLocaleString("es-CO", { timeZone:"America/Bogota", dateStyle:"full", timeStyle:"short" });
+    }catch(e){ return new Date().toLocaleString(); }
+  }
+
+  function enlaceWhatsApp(nombre, tel){
+    var t = [
+      "✅ *ACEPTACIÓN DE TÉRMINOS Y CONDICIONES*",
+      "_" + EMPRESA + "_",
+      "",
+      "👤 *Nombre:* " + nombre,
+      "📞 *Teléfono:* " + tel,
+      "",
+      "He leído y *acepto los términos y condiciones* del servicio de " + EMPRESA + ".",
+      "",
+      "🗓️ " + fechaHora()
+    ].join("\n");
+    return "https://api.whatsapp.com/send?phone=" + WHATSAPP + "&text=" + encodeURIComponent(t);
+  }
+
+  // Limpia el error al escribir / marcar
+  ["nombre","telefono"].forEach(function(id){
+    $(id).addEventListener("input", function(){ marcar("f-"+id, false); });
+  });
+  $("telefono").addEventListener("input", function(e){
+    // deja solo números y espacios
+    e.target.value = e.target.value.replace(/[^\d\s]/g, "");
+  });
+  $("acepto").addEventListener("change", function(){
+    $("acepto-box").classList.toggle("error", false);
+    $("acepto-err").style.display = "none";
+  });
+
+  $("form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var nombre = $("nombre").value.trim();
+    var tel = $("telefono").value.trim();
+    var telDigitos = tel.replace(/\D/g, "");
+    var acepta = $("acepto").checked;
+
+    var malNombre = nombre.length < 2;
+    var malTel = telDigitos.length < 7;
+    marcar("f-nombre", malNombre);
+    marcar("f-telefono", malTel);
+    $("acepto-box").classList.toggle("error", !acepta);
+    $("acepto-err").style.display = acepta ? "none" : "block";
+
+    if (malNombre || malTel || !acepta){
+      var primero = malNombre ? $("nombre") : malTel ? $("telefono") : $("acepto-box");
+      primero.scrollIntoView({ behavior:"smooth", block:"center" });
+      return;
+    }
+
+    // Abre WhatsApp con la aceptación lista para enviar
+    var url = enlaceWhatsApp(nombre, tel);
+    $("okBox").style.display = "block";
+    $("okBox").scrollIntoView({ behavior:"smooth", block:"center" });
+    window.location.href = url;
+  });
+</script>
+</body>
+</html>
