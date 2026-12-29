@@ -8,8 +8,6 @@ const EMPRESA = 'Transportes Don Ramón';   // ← nombre de la empresa (sale en
 const CLAVE_PANEL = 'CAMBIA-ESTA-CLAVE';         // ← clave del ADMINISTRADOR (tú): acceso total, puede editar y eliminar
 const CLAVE_VISOR = 'CLAVE-AYUDANTE';            // ← clave de AYUDANTE/CONDUCTOR: solo ver y operar, NO edita ni elimina
 const HOJA = 'Solicitudes';
-const HOJA_ACEPT = 'Aceptaciones';   // ← pestaña aparte: solo quienes aceptaron términos (nombre + teléfono)
-const ACEPT_COLS = ['Fecha y hora', 'Nombre', 'Teléfono', 'Aceptó términos', 'ID'];
 
 // Elementos del formulario: cada uno tiene su propia columna con la cantidad
 const ELEMENTOS = ['Cama sencilla','Cama doble','Camas desarmables','Colchón','Nevera','Lavadora','Estufa','Sofá','Comedor','Escritorio','Closet / armario','Televisor','Cajas','Bolsas','Costales','Sillas Rimax','Mesas Rimax','Moto','Mercancía','Baldosa (m²)','Materiales de construcción'];
@@ -85,8 +83,6 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const datos = JSON.parse(e.postData.contents);
-    // Aceptación de términos (página /terminos/): va a su propia pestaña, no a Solicitudes
-    if (datos.tipo === 'aceptacion') { guardarAceptacion(datos); return respuesta('ok'); }
     const hoja = obtenerHoja();
     if (datos.id && yaExiste(hoja, String(datos.id))) return respuesta('repetida');
     guardar(hoja, datos);
@@ -119,7 +115,6 @@ function doGet(e) {
   if (!esValido) return jsonp(cb, { error: 'clave' });
   try {
     if (p.api === 'listar') return jsonp(cb, { ok: true, empresa: EMPRESA, admin: esAdmin, filas: listarSolicitudes(esAdmin) });
-    if (p.api === 'aceptaciones') return jsonp(cb, { ok: true, filas: listarAceptaciones() });
     if (p.api === 'finanzas') { if (!esAdmin) return jsonp(cb, { error: 'solo-admin' }); return jsonp(cb, { ok: true, filas: finListar() }); }
     if (p.action === 'agendar') return jsonp(cb, agendarPorId(p.id));
     if (p.action === 'desagendar') return jsonp(cb, desagendarPorId(p.id));
@@ -492,47 +487,6 @@ function limpiar(valor) {
 
 function respuesta(texto) {
   return ContentService.createTextOutput(texto).setMimeType(ContentService.MimeType.TEXT);
-}
-
-// ───────── Aceptaciones de términos (página /terminos/) ─────────
-function obtenerHojaAcept() {
-  const libro = SpreadsheetApp.getActiveSpreadsheet();
-  const hoja = libro.getSheetByName(HOJA_ACEPT) || libro.insertSheet(HOJA_ACEPT);
-  const actuales = hoja.getLastRow() ? hoja.getRange(1, 1, 1, ACEPT_COLS.length).getValues()[0] : [];
-  if (actuales.join('|') !== ACEPT_COLS.join('|')) {
-    hoja.getRange(1, 1, 1, ACEPT_COLS.length).setValues([ACEPT_COLS]).setFontWeight('bold').setBackground('#c3f21f');
-    hoja.setFrozenRows(1);
-  }
-  return hoja;
-}
-
-function guardarAceptacion(d) {
-  const hoja = obtenerHojaAcept();
-  const id = String(d.id || '');
-  // Evita guardar dos veces la misma aceptación (si el navegador reintenta el envío)
-  const ultima = hoja.getLastRow();
-  if (id && ultima >= 2) {
-    const hay = hoja.getRange(2, ACEPT_COLS.length, ultima - 1, 1).createTextFinder(id).matchEntireCell(true).findNext();
-    if (hay) return;
-  }
-  hoja.appendRow([new Date(), limpiar(d.nombre), limpiar(d.celular), 'Sí', id]);
-}
-
-// Lista las aceptaciones (más recientes primero) para el Panel
-function listarAceptaciones() {
-  const hoja = obtenerHojaAcept();
-  const ultima = hoja.getLastRow();
-  if (ultima < 2) return [];
-  const datos = hoja.getRange(2, 1, ultima - 1, ACEPT_COLS.length).getValues();
-  const out = datos.map(function (fila) {
-    return {
-      recibido: fila[0] ? Utilities.formatDate(new Date(fila[0]), 'America/Bogota', 'yyyy-MM-dd HH:mm') : '',
-      nombre: String(fila[1] || ''),
-      celular: String(fila[2] || ''),
-      id: String(fila[4] || ''),
-    };
-  });
-  return out.reverse();
 }
 
 // ───────── Finanzas (un cierre por día) ─────────

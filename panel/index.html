@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Panel Don Ramón</title>
-<meta name="build" content="1798502009">
+<meta name="build" content="1798503408">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1798502009";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1798503408";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141414">
@@ -304,7 +304,6 @@ const PANEL = {
       <button data-v="lista" aria-pressed="true">📋 Lista</button>
       <button data-v="agenda" aria-pressed="false">📅 Agenda</button>
       <button data-v="calendario" aria-pressed="false">📆 Calendario</button>
-      <button data-v="aceptaron" aria-pressed="false">✍️ Aceptaron</button>
       <button data-v="analisis" class="v-admin" aria-pressed="false">📊 Análisis</button>
       <button data-v="finanzas" class="v-admin" aria-pressed="false">💰 Finanzas</button>
     </div>
@@ -370,7 +369,6 @@ const PANEL = {
 <script>
 const $ = (id) => document.getElementById(id);
 let DATOS = [], FILTRO = "deldia", VISTA = "lista", ADMIN = false, BUSQUEDA = "";
-let ACEPTS = null;   // aceptaciones de términos (se cargan cuando abres la pestaña "Aceptaron")
 let FIN = null, FIN_CARGANDO = false, FIN_LIBRO = "mias"; // cierres de finanzas (se cargan desde la hoja)
 let CAL_MES = null, CAL_DIA = null; // mes mostrado (YYYY-MM) y día seleccionado (YYYY-MM-DD) en el Calendario
 // 🏷️ Nombres de las dos cuentas (vehículos). Cambia aquí el texto si cambia el vehículo.
@@ -430,7 +428,6 @@ $("clave").addEventListener("keydown", (e) => { if (e.key === "Enter") entrar();
 async function recargar() {
   toast("Actualizando…");
   FIN = null; // vuelve a leer finanzas desde la hoja
-  ACEPTS = null; // vuelve a leer las aceptaciones de términos
   try { const r = await jsonp({ api: "listar", clave: clave() }); if (r.ok) { DATOS = r.filas || []; ADMIN = !!r.admin; aplicarRol(); render(); toast("Listo"); } }
   catch (e) { toast("No se pudo actualizar"); }
 }
@@ -672,7 +669,6 @@ function render() {
   $("filtros").style.display = (!q && VISTA === "lista") ? "flex" : "none";
   if (VISTA === "finanzas") return renderFinanzas(box);           // filtra los cierres internamente
   if (VISTA === "agenda") return renderAgenda(box);               // filtra la agenda internamente
-  if (VISTA === "aceptaron") return renderAceptaciones(box);     // lee su propia pestaña de la hoja
   if (VISTA === "calendario") return q ? renderBusqueda(box, q) : renderCalendario(box);
   if (VISTA === "analisis") return q ? renderBusqueda(box, q) : renderAnalisis(box);
   // Vista Lista
@@ -686,46 +682,6 @@ function render() {
   // Las que entran hoy: la más reciente arriba
   if (FILTRO === "deldia") lista.sort((a, b) => String(b.recibido || "").localeCompare(String(a.recibido || "")));
   lista.forEach((d) => box.appendChild(crearCard(d)));
-}
-
-// ───────── Vista "Aceptaron": clientes que aceptaron los términos (nombre + teléfono) ─────────
-async function renderAceptaciones(box) {
-  box.innerHTML = '<p class="vacio">Cargando aceptaciones…</p>';
-  if (ACEPTS === null) {
-    try {
-      const r = await jsonp({ api: "aceptaciones", clave: clave() });
-      ACEPTS = (r && r.ok) ? (r.filas || []) : [];
-    } catch (e) { box.innerHTML = '<p class="vacio">No se pudo leer las aceptaciones. ¿Ya actualizaste y publicaste el código de la hoja?</p>'; return; }
-  }
-  // La búsqueda también funciona aquí (nombre, teléfono o fecha)
-  let lista = ACEPTS;
-  const q = BUSQUEDA.trim();
-  if (q) {
-    const terms = normaliza(q).split(/\s+/).filter(Boolean);
-    lista = lista.filter((d) => { const h = normaliza([d.nombre, d.celular, d.recibido].join(" ")); return terms.every((t) => h.includes(t)); });
-  }
-  box.innerHTML = "";
-  const info = document.createElement("div");
-  info.className = "buscar-info";
-  info.innerHTML = `<b>${ACEPTS.length}</b> ${ACEPTS.length === 1 ? "persona ha aceptado" : "personas han aceptado"} los términos` + (q ? ` · ${lista.length} con “${esc(q)}”` : "");
-  box.appendChild(info);
-  if (!lista.length) { box.insertAdjacentHTML("beforeend", '<p class="vacio">' + (q ? "Sin resultados." : "Todavía nadie ha aceptado los términos desde el enlace. Compártelo: transportesdonramon.com/terminos/") + '</p>'); return; }
-  lista.forEach((d) => {
-    const tel = String(d.celular || "").replace(/\D/g, "");
-    const wa = waNum(d.celular);
-    const card = document.createElement("div");
-    card.className = "card agendado";
-    card.innerHTML =
-      `<div class="c-top"><div class="cod">✍️ Aceptó términos</div><span class="recibido">${esc(d.recibido || "")}</span></div>` +
-      `<div class="cliente">${esc(d.nombre || "Sin nombre")}</div>` +
-      `<div class="linea">📞 <b>${esc(d.celular || "—")}</b></div>` +
-      `<div class="chips"><span class="chip ok">✅ Aceptó</span></div>` +
-      (wa ? `<div class="acciones">` +
-        `<a class="a-wa" href="https://api.whatsapp.com/send?phone=${wa}" target="_blank" rel="noopener">💬 WhatsApp</a>` +
-        `<a class="a-wa2" href="tel:${esc(tel)}">📱 Llamar</a>` +
-      `</div>` : "");
-    box.appendChild(card);
-  });
 }
 
 // Muestra una lista de servicios agrupada por día (fecha del trasteo), más recientes primero.
