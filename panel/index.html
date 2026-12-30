@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Panel Don Ramón</title>
-<meta name="build" content="1798503408">
+<meta name="build" content="1798655896">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1798503408";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1798655896";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141414">
@@ -1379,8 +1379,12 @@ function crearCard(d) {
       btnCopy.className = "a-copy a-full"; btnCopy.textContent = "📋 Copiar servicio";
       btnCopy.addEventListener("click", async () => {
         const precio = valor() || d.precio || "";
-        const ok = await copiar(mensajeCotizacion(d, precio));
-        toast(ok ? "📋 Servicio copiado · pégalo donde quieras" : "No se pudo copiar aquí");
+        // Copia el SERVICIO COMPLETO: datos del cliente, direcciones con piso/acceso/mapa,
+        // todos los elementos, vehículo, modalidad, opciones, pago, valor y ruta.
+        const clon = Object.assign({}, d, { precio: precio });
+        const texto = mensajeConductor(clon).replace("🚚 *SERVICIO ASIGNADO*", "📋 *SERVICIO COMPLETO*");
+        const ok = await copiar(texto);
+        toast(ok ? "📋 Servicio completo copiado · pégalo donde quieras" : "No se pudo copiar aquí");
         if (ok) { btnCopy.textContent = "✅ Copiado"; setTimeout(() => { btnCopy.textContent = "📋 Copiar servicio"; }, 1500); }
       });
       acc.appendChild(btnCopy);
