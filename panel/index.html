@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Panel Don Ramón</title>
-<meta name="build" content="1798655896">
+<meta name="build" content="1798730822">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1798655896";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1798730822";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141414">
@@ -1485,12 +1485,66 @@ function asignarLugar(d, p, texto) {
   if (muni) {
     d[p + "_municipio"] = /medellin/i.test(muni) ? "Medellín" : /itagui/i.test(muni) ? "Itagüí" : muni;
     const resto = texto.replace(new RegExp("\\b" + muni + "\\b", "i"), "").replace(/^[\s\-–,.:]+|[\s\-–,.:]+$/g, "").trim();
-    if (resto && !/\d/.test(resto) && resto.split(/\s+/).length <= 3) d[p + "_barrio"] = resto;
+    const esDepto = /^(antioquia|cundinamarca|valle( del cauca)?|santander|norte de santander|boyac[aá]|caldas|risaralda|quind[ií]o|tolima|huila|cauca|nari[nñ]o|c[oó]rdoba|sucre|bol[ií]var|atl[aá]ntico|magdalena|cesar|(la )?guajira|meta|casanare|choc[oó]|caquet[aá]|putumayo|arauca|guaviare|vichada|vaup[eé]s|guain[ií]a|amazonas|san andr[eé]s)$/i.test(resto);
+    if (resto && !/\d/.test(resto) && resto.split(/\s+/).length <= 3 && !esDepto) d[p + "_barrio"] = resto;
   } else {
     d[p + "_direccion"] = texto.slice(0, 80);
   }
 }
 // Texto libre (una conversación, un audio transcrito, una nota): toma lo que pueda y guarda TODO
+// ---- Detectores para texto libre ----
+function mesNum(s) { const k = String(s || "").toLowerCase().slice(0, 3); return { ene:1, feb:2, mar:3, abr:4, may:5, jun:6, jul:7, ago:8, sep:9, set:9, oct:10, nov:11, dic:12 }[k] || 0; }
+function anioFuturo(mes, dia) { const n = new Date(); const hoy = new Date(n.getFullYear(), n.getMonth(), n.getDate()); let y = n.getFullYear(); if (new Date(y, mes - 1, dia) < hoy) y += 1; return y; }
+// Encuentra una fecha en el texto: "2 de enero", "02 de enero de 2027", "02/01/2027", "2-1-27"…
+function fechaLibre(txt) {
+  const t = String(txt || "");
+  let m = t.match(/\b(\d{1,2})\s*(?:de\s+)?(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-záéíóú]*\.?(?:\s*(?:de\s+|del\s+)?(\d{4}))?/i);
+  if (m) { const mes = mesNum(m[2]), dia = +m[1]; if (mes && dia >= 1 && dia <= 31) { const y = m[3] ? +m[3] : anioFuturo(mes, dia); return y + "-" + String(mes).padStart(2, "0") + "-" + String(dia).padStart(2, "0"); } }
+  m = t.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/);
+  if (m) { let dia = +m[1], mes = +m[2]; if (mes > 12 && dia <= 12) { const x = dia; dia = mes; mes = x; } let y = +m[3]; if (y < 100) y += 2000; if (mes >= 1 && mes <= 12 && dia >= 1 && dia <= 31) return y + "-" + String(mes).padStart(2, "0") + "-" + String(dia).padStart(2, "0"); }
+  if (/fecha|para el|el d[ií]a/i.test(t)) { m = t.match(/\b(\d{1,2})[\/\-.](\d{1,2})\b/); if (m) { let dia = +m[1], mes = +m[2]; if (mes > 12 && dia <= 12) { const x = dia; dia = mes; mes = x; } if (mes >= 1 && mes <= 12 && dia >= 1 && dia <= 31) { const y = anioFuturo(mes, dia); return y + "-" + String(mes).padStart(2, "0") + "-" + String(dia).padStart(2, "0"); } } }
+  return "";
+}
+// Extrae la lista de elementos: "2 televisores", "6 cajas…", "Minibar" (dentro de una lista), etc.
+function elementosLibre(txt) {
+  const lineas = String(txt || "").split(/\r?\n/);
+  const idx = lineas.findIndex((l) => /lista\s+de\s+elementos|elementos\s+a\s+(trasladar|transportar|mudar|llevar)|inventario|art[ií]culos/i.test(l));
+  const desde = idx >= 0 ? idx + 1 : 0;
+  const items = [], usadas = []; let total = 0;
+  if (idx >= 0) usadas.push(lineas[idx].trim());
+  for (let i = desde; i < lineas.length; i++) {
+    const lineaFull = String(lineas[i]).trim();
+    if (!lineaFull) continue;
+    const partes = lineaFull.split(/\s*,\s*/);   // separa "2 camas, 1 nevera, 10 cajas"
+    let usoLinea = false;
+    partes.forEach((pRaw) => {
+      const l = String(pRaw).trim();
+      if (!l) return;
+      const m = l.match(/^(?:🔹|[-*•·]|\d+[\.\)]\s)?\s*(\d{1,3})\s*(?:x|×|und\.?|u\.|unidades?(?:\s+de)?)?\s*[\.\-:)]*\s*(.+)$/i);
+      let qty, name;
+      if (m) { qty = +m[1]; name = m[2].trim(); }
+      else {
+        if (idx < 0) return;                 // fuera de una lista marcada no adivinamos sin número
+        if (partes.length > 1) return;       // fragmento sin número dentro de una línea con comas
+        if (l.split(/\s+/).length > 6) return; // una frase larga es una nota, no un elemento
+        qty = 1; name = l.replace(/^(?:🔹|[-*•·])\s*/, "").trim();
+      }
+      if (!name || !/\p{L}/u.test(name)) return;
+      if (qty < 1 || qty > 999) return;
+      if (/\b(carrera|calle|cra|cll|avenida|av|diagonal|transversal|municipio|barrio|piso|ascensor|tel[eé]fono|celular|whatsapp|fecha|origen|destino|salida|llegada|recogida|entrega)\b|#|→|\bhasta\b|\bdesde\b/i.test(name)) return;
+      name = name.replace(/\s*[.;]\s*$/, "").trim();
+      items.push(qty + " × " + name); total += qty; usoLinea = true;
+    });
+    if (usoLinea) usadas.push(lineaFull);
+  }
+  return { items: items, total: total, usadas: usadas };
+}
+// Elige el analizador correcto: formato interno (reenvíos del panel) o texto libre del cliente
+function parseEntrada(txt) {
+  const t = String(txt || "");
+  if (/SOLICITUD DE TRASTEO|SERVICIO ASIGNADO|SERVICIO PARA TI|Nombres y apellidos:|Direcci[oó]n de recogida/i.test(t)) return parseMensaje(t);
+  return parseLibre(t);
+}
 function parseLibre(txt) {
   const d = { id: "manual-" + Date.now().toString(36), ya_mismo: "No", parada: "No" };
   const orig = String(txt || "").trim();
@@ -1503,7 +1557,21 @@ function parseLibre(txt) {
   });
   const cuerpoTxt = cuerpo.join("\n");
   if (nombres.length) d.nombre = nombres[0];
+  if (!d.nombre) { const nm = cuerpoTxt.match(/\bnombre\s*(?:del?\s+cliente)?\s*:?\s*([\p{L}][\p{L}\s.'-]{2,40})/iu); if (nm) d.nombre = limpiarNombre(nm[1]); }
+  if (!d.nombre) { const nm2 = cuerpoTxt.match(/\b(?:soy|me llamo|mi nombre es|habla|le escribe)\s+((?:[A-ZÁÉÍÓÚÑ][\p{L}'’.-]+)(?:\s+[A-ZÁÉÍÓÚÑ][\p{L}'’.-]+){0,3})/u); if (nm2) d.nombre = limpiarNombre(nm2[1]); }
   const cel = (orig.match(/\b3\d{9}\b/) || orig.match(/\b\d{10}\b/) || [])[0]; if (cel) d.celular = cel;
+  // Fecha del trasteo
+  const fch = fechaLibre(orig); if (fch) d.fecha = fch;
+  if (!d.fecha && /\b(ya mismo|hoy mismo|para hoy|urgente|lo antes posible|ahora mismo)\b/i.test(orig)) { d.ya_mismo = "Sí"; d.fecha = hoyISO(); }
+  // Lista de elementos (los reparte en el formato "N × elemento")
+  const el = elementosLibre(orig);
+  if (el.items.length) { d.elementos = el.items.join(", "); d.total_elementos = el.total; }
+  // "Otros / detalles": lo que no es elemento (notas de acceso, piso, media cuadra, etc.)
+  if (el.items.length) {
+    const usadas = new Set(el.usadas);
+    const notas = orig.split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !usadas.has(s) && !/^\*?\s*lista\s+de\s+elementos/i.test(s));
+    d.otros = notas.join(" · ").slice(0, 1900);
+  }
   // Precio: cifras de dinero (70000 COL$, COL$ 70.000, $70.000, COP 70000, 70 mil…)
   const dineros = [];
   const reMoney = /(?:col\s*\$|cop|\$)\s*([\d][\d.,]{2,})|([\d][\d.,]{2,})\s*(?:col\s*\$|cop|pesos)/gi;
@@ -1514,9 +1582,22 @@ function parseLibre(txt) {
   }
   const mMil = orig.match(/\b(\d{1,3})\s*mil\b/i); if (mMil) dineros.push(+mMil[1] * 1000);
   if (dineros.length) d.precio = Math.max.apply(null, dineros);
-  // Origen / destino: escoge la mejor línea con "hasta/desde/→" (la que tenga contenido real tras "hasta")
+  // Origen / destino por ETIQUETA ("Origen: ...", "Destino", "Desde", "Hasta") — valor en la misma línea o en la siguiente
+  const lns = cuerpo.map((s) => s.trim());
+  function valorEtiqueta(reEt) {
+    for (let i = 0; i < lns.length; i++) {
+      const mm = lns[i].match(reEt);
+      if (mm) { let v = (mm[1] || "").trim(); let j = i; while (!v && j + 1 < lns.length) { j++; if (lns[j]) { v = lns[j]; break; } } if (v) return v; }
+    }
+    return "";
+  }
+  const oEt = valorEtiqueta(/^(?:punto de\s+)?(?:origen|salida|recogida|lugar de salida)\s*:?\s*(.*)$/i);
+  const dEt = valorEtiqueta(/^(?:punto de\s+)?(?:destino|llegada|entrega|lugar de (?:llegada|entrega))\s*:?\s*(.*)$/i);
+  if (oEt) asignarLugar(d, "o", oEt);
+  if (dEt) asignarLugar(d, "d", dEt);
+  // Si no hubo etiquetas, busca una línea con "hasta/desde/→"
   let linDir = "", best = 0;
-  cuerpoTxt.split(/\r?\n/).filter((l) => /\bhasta\b|\bdesde\b|→|->/i.test(l)).forEach((l) => {
+  if (!oEt && !dEt) cuerpoTxt.split(/\r?\n/).filter((l) => /\bhasta\b|\bdesde\b|→|->/i.test(l)).forEach((l) => {
     let after = "";
     const mD = l.match(/desde\s+(.+?)\s+hasta\s+(.+)/i);
     if (mD) after = mD[2];
@@ -1535,7 +1616,7 @@ function parseLibre(txt) {
   }
   // Respaldo (capturas tipo app): si no hubo "hasta/→", toma las 2 primeras
   // líneas que parezcan dirección como origen y destino.
-  if (!linDir) {
+  if (!oEt && !dEt && !linDir) {
     const reDir = /\b(carrera|cra\.?|calle|cll\.?|clle|diagonal|diag\.?|transversal|tv\.?|avenida|av\.?|autopista|km\b|kil[oó]metro|#)\b|\d+\s*[-#]\s*\d+/i;
     const dirs = cuerpoTxt.split(/\r?\n/).map((l) => l.trim())
       .filter((l) => reDir.test(l) && (l.match(/\p{L}/gu) || []).length >= 4);
@@ -1624,12 +1705,15 @@ $("maFoto").addEventListener("change", async (e) => {
     if (!texto) { msg.textContent = "No se pudo leer texto en esa imagen. Prueba con otra más clara."; return; }
     const prev = $("maTexto").value.trim();
     $("maTexto").value = prev ? (prev + "\n" + texto) : texto;
-    const d = parseLibre($("maTexto").value);
+    const d = parseEntrada($("maTexto").value);
     const detal = [];
-    if (d.precio) detal.push("precio $" + num(d.precio));
     if (d.nombre) detal.push("nombre");
+    if (d.celular) detal.push("teléfono");
+    if (d.fecha) detal.push("fecha");
     if (d.o_municipio || d.o_direccion) detal.push("origen");
     if (d.d_municipio || d.d_direccion) detal.push("destino");
+    if (d.total_elementos) detal.push(d.total_elementos + " elementos");
+    if (d.precio) detal.push("precio $" + num(d.precio));
     msg.textContent = "✅ Texto leído" + (detal.length ? " (detecté: " + detal.join(", ") + ")" : "") + ". Revísalo y toca Guardar.";
   } catch (err) {
     msg.textContent = (err && err.message) || "No se pudo leer la imagen.";
@@ -1640,7 +1724,7 @@ $("maCerrar").addEventListener("click", () => { const m = $("modalAgregar"); m.c
 $("maGuardar").addEventListener("click", () => {
   const txt = $("maTexto").value.trim();
   if (!txt) { $("maMsg").textContent = "Pega el mensaje del cliente."; return; }
-  const d = parseMensaje(txt);
+  const d = parseEntrada(txt);
   const body = JSON.stringify(d);
   try {
     if (navigator.sendBeacon) navigator.sendBeacon(PANEL.sheets, new Blob([body], { type: "text/plain;charset=utf-8" }));
