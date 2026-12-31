@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generar enlace de socio</title>
+<meta name="build" content="1798735671">
+<script>
+(function(){var B="1798735671";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+</script>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c3f21f">
+<link rel="icon" href="../../logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+  :root{ --acento:#c3f21f; --tinta:#141414; --fg:#1b1b1b; --muted:#6b6b6b; --bg:#f3f4f0; --card:#fff; --line:#e3e4df; --campo:#f6f7f3; --ok:#1a8f4c; --wa:#25d366; --danger:#d23b3b; }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{font-family:"Manrope",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5;-webkit-text-size-adjust:100%}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+  .hero{background:var(--acento);color:var(--tinta);border-radius:20px;padding:18px;margin:12px 0 14px}
+  .hero h1{margin:0 0 4px;font-size:1.3rem}.hero p{margin:0;font-size:.9rem;font-weight:600;opacity:.85}
+  .card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;border:1px solid var(--line)}
+  .card h2{margin:0 0 6px;font-size:1.05rem}
+  label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 5px}
+  input,textarea{width:100%;background:var(--campo);border:2px solid var(--line);border-radius:12px;color:var(--fg);font:inherit;font-size:1.05rem;padding:13px 14px}
+  input:focus,textarea:focus{outline:none;border-color:var(--acento)}
+  .field.error input{border-color:var(--danger);background:#fff5f5}
+  .err{color:var(--danger);font-size:.82rem;font-weight:700;margin:5px 2px 0;display:none}
+  .field.error .err{display:block}
+  .hint{color:var(--muted);font-size:.82rem;font-weight:600;margin:4px 2px 0}
+  .btn{width:100%;background:var(--acento);color:var(--tinta);border:0;border-radius:16px;font:inherit;font-weight:800;font-size:1.1rem;padding:15px;margin-top:8px;cursor:pointer;box-shadow:0 5px 0 #a8d617}
+  .btn:active{transform:translateY(2px);box-shadow:0 3px 0 #a8d617}
+  .salida{display:none}
+  .bloque{background:var(--campo);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;word-break:break-word;font-size:.92rem;white-space:pre-wrap}
+  .bcopy{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .bcopy button,.bcopy a{flex:1;min-width:130px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;font:inherit;font-weight:800;font-size:.95rem;padding:12px;cursor:pointer;text-decoration:none}
+  .b-copy{background:#0b5563;color:#e8feff}
+  .b-wa{background:var(--wa);color:#06281a}
+  .pie{text-align:center;color:var(--muted);font-size:.8rem;margin-top:18px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#141414;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;opacity:0;transition:.2s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>🔗 Enlace para un compañero</h1>
+    <p>Crea el enlace y el mensaje de invitación de cada transportador independiente.</p>
+  </div>
+
+  <div class="card">
+    <div class="field" id="f-nombre">
+      <label for="nombre">Nombre del compañero</label>
+      <input id="nombre" type="text" placeholder="Ej. Carlos Gómez">
+      <p class="err">Escribe el nombre.</p>
+    </div>
+    <div class="field" id="f-tel">
+      <label for="tel">WhatsApp del compañero</label>
+      <input id="tel" type="tel" inputmode="numeric" placeholder="Ej. 300 123 4567">
+      <p class="err">Escribe un número válido (10 dígitos).</p>
+      <p class="hint">Solo el número colombiano (10 dígitos). El +57 se agrega solo.</p>
+    </div>
+    <button type="button" class="btn" id="gen">Generar enlace y mensaje</button>
+  </div>
+
+  <div class="salida" id="salida">
+    <div class="card">
+      <h2>1) 🔗 Enlace del compañero</h2>
+      <p class="hint">Este es el enlace personal de <b id="sNom"></b>. Él lo guarda y se lo manda a sus clientes.</p>
+      <div class="bloque" id="enlace"></div>
+      <div class="bcopy">
+        <button type="button" class="b-copy" data-copy="enlace">📋 Copiar enlace</button>
+        <a class="b-wa" id="waEnviar" target="_blank" rel="noopener">💬 Enviárselo</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2) 💬 Mensaje de invitación</h2>
+      <p class="hint">El compañero copia este mensaje y se lo envía a <b>su cliente</b> (ya trae su enlace).</p>
+      <div class="bloque" id="mensaje"></div>
+      <div class="bcopy">
+        <button type="button" class="b-copy" data-copy="mensaje">📋 Copiar mensaje</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="pie">Uso interno · Transportes Don Ramón</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  var $ = function(id){ return document.getElementById(id); };
+  var BASE = "https://transportesdonramon.com/socios/";
+
+  function toast(t){ var e=$("toast"); e.textContent=t; e.classList.add("show"); setTimeout(function(){ e.classList.remove("show"); }, 1500); }
+  async function copiar(txt){
+    try { if (navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(txt); return true; } } catch(e){}
+    try { var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); var ok=document.execCommand("copy"); document.body.removeChild(ta); return ok; } catch(e){ return false; }
+  }
+
+  $("nombre").addEventListener("input", function(){ $("f-nombre").classList.remove("error"); });
+  $("tel").addEventListener("input", function(e){ e.target.value = e.target.value.replace(/[^\d\s]/g, ""); $("f-tel").classList.remove("error"); });
+
+  function mensajeInvitacion(nombre, enlace){
+    return [
+      "¡Hola! 👋 Soy *" + nombre + "* 🚚 Transporte y Logística.",
+      "",
+      "Con gusto te cotizo 🙌 Para hacerlo *bien y sin demoras*, el único paso es llenar este formulario 👇 Es cortico (1 min) y *seguro*:",
+      "",
+      enlace,
+      "",
+      "📌 *¿Por qué el formulario?* Porque ahí me dices origen, destino y qué vas a mover, y con eso te doy el *precio exacto de una vez* (sin estar preguntándote lo mismo varias veces).",
+      "",
+      "En cuanto lo envíes, *te respondo al instante*. 👍",
+    ].join("\n");
+  }
+
+  $("gen").addEventListener("click", function(){
+    var nombre = $("nombre").value.trim();
+    var tel = $("tel").value.replace(/\D/g, "");
+    var malN = nombre.length < 2, malT = tel.length !== 10;
+    $("f-nombre").classList.toggle("error", malN);
+    $("f-tel").classList.toggle("error", malT);
+    if (malN || malT) return;
+
+    var enlace = BASE + "?s=" + encodeURIComponent(nombre) + "&t=57" + tel;
+    var mensaje = mensajeInvitacion(nombre, enlace);
+    $("sNom").textContent = nombre;
+    $("enlace").textContent = enlace;
+    $("mensaje").textContent = mensaje;
+    // Botón para enviarle el enlace + mensaje al propio compañero por WhatsApp
+    var paraSocio = "Hola " + nombre + " 👋 Este es tu enlace para cotizar con tus clientes (guárdalo):\n\n" + enlace + "\n\nY este es el mensaje que les puedes enviar:\n\n" + mensaje;
+    $("waEnviar").href = "https://api.whatsapp.com/send?phone=57" + tel + "&text=" + encodeURIComponent(paraSocio);
+    $("salida").style.display = "block";
+    $("salida").scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+
+  document.addEventListener("click", async function(e){
+    var b = e.target.closest("[data-copy]"); if (!b) return;
+    var ok = await copiar($(b.dataset.copy).textContent);
+    toast(ok ? "📋 Copiado" : "No se pudo copiar");
+    if (ok){ var t=b.textContent; b.textContent="✅ Copiado"; setTimeout(function(){ b.textContent=t; }, 1400); }
+  });
+</script>
+</body>
+</html>

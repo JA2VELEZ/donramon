@@ -8,6 +8,10 @@ const EMPRESA = 'Transportes Don Ramón';   // ← nombre de la empresa (sale en
 const CLAVE_PANEL = 'CAMBIA-ESTA-CLAVE';         // ← clave del ADMINISTRADOR (tú): acceso total, puede editar y eliminar
 const CLAVE_VISOR = 'CLAVE-AYUDANTE';            // ← clave de AYUDANTE/CONDUCTOR: solo ver y operar, NO edita ni elimina
 const HOJA = 'Solicitudes';
+// Pestaña aparte para los servicios que traen los compañeros (transporte independiente).
+// No se mezcla con tus servicios ni con tus finanzas: es solo para llevar estadística.
+const HOJA_SOCIOS = 'Socios';
+const SOCIOS_COLS = ['Fecha y hora', 'Socio (transportador)', 'Socio - WhatsApp', 'Cliente', 'Celular cliente', 'Fecha del trasteo', 'Hora', 'Origen', 'Destino', 'Elementos', 'Detalles', 'ID'];
 
 // Elementos del formulario: cada uno tiene su propia columna con la cantidad
 const ELEMENTOS = ['Cama sencilla','Cama doble','Camas desarmables','Colchón','Nevera','Lavadora','Estufa','Sofá','Comedor','Escritorio','Closet / armario','Televisor','Cajas','Bolsas','Costales','Sillas Rimax','Mesas Rimax','Moto','Mercancía','Baldosa (m²)','Materiales de construcción'];
@@ -83,6 +87,8 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const datos = JSON.parse(e.postData.contents);
+    // Servicio traído por un compañero (página /socios/): va a su propia pestaña
+    if (datos.tipo === 'socio') { guardarSocio(datos); return respuesta('ok'); }
     const hoja = obtenerHoja();
     if (datos.id && yaExiste(hoja, String(datos.id))) return respuesta('repetida');
     guardar(hoja, datos);
@@ -115,6 +121,7 @@ function doGet(e) {
   if (!esValido) return jsonp(cb, { error: 'clave' });
   try {
     if (p.api === 'listar') return jsonp(cb, { ok: true, empresa: EMPRESA, admin: esAdmin, filas: listarSolicitudes(esAdmin) });
+    if (p.api === 'socios') return jsonp(cb, { ok: true, filas: listarSocios() });
     if (p.api === 'finanzas') { if (!esAdmin) return jsonp(cb, { error: 'solo-admin' }); return jsonp(cb, { ok: true, filas: finListar() }); }
     if (p.action === 'agendar') return jsonp(cb, agendarPorId(p.id));
     if (p.action === 'desagendar') return jsonp(cb, desagendarPorId(p.id));
@@ -487,6 +494,52 @@ function limpiar(valor) {
 
 function respuesta(texto) {
   return ContentService.createTextOutput(texto).setMimeType(ContentService.MimeType.TEXT);
+}
+
+// ───────── Socios (transporte independiente) ─────────
+function obtenerHojaSocios() {
+  const libro = SpreadsheetApp.getActiveSpreadsheet();
+  const hoja = libro.getSheetByName(HOJA_SOCIOS) || libro.insertSheet(HOJA_SOCIOS);
+  const actuales = hoja.getLastRow() ? hoja.getRange(1, 1, 1, SOCIOS_COLS.length).getValues()[0] : [];
+  if (actuales.join('|') !== SOCIOS_COLS.join('|')) {
+    hoja.getRange(1, 1, 1, SOCIOS_COLS.length).setValues([SOCIOS_COLS]).setFontWeight('bold').setBackground('#c3f21f');
+    hoja.setFrozenRows(1);
+  }
+  return hoja;
+}
+
+function guardarSocio(d) {
+  const hoja = obtenerHojaSocios();
+  const id = String(d.id || '');
+  const ultima = hoja.getLastRow();
+  if (id && ultima >= 2) {
+    const hay = hoja.getRange(2, SOCIOS_COLS.length, ultima - 1, 1).createTextFinder(id).matchEntireCell(true).findNext();
+    if (hay) return;   // evita guardar dos veces el mismo servicio
+  }
+  hoja.appendRow([
+    new Date(), limpiar(d.socio), limpiar(d.socio_tel), limpiar(d.nombre), limpiar(d.celular),
+    limpiar(d.fecha), limpiar(d.hora), limpiar(d.origen), limpiar(d.destino), limpiar(d.elementos), limpiar(d.otros), id,
+  ]);
+}
+
+// Lista los servicios de socios (más recientes primero) para el Panel
+function listarSocios() {
+  const hoja = obtenerHojaSocios();
+  const ultima = hoja.getLastRow();
+  if (ultima < 2) return [];
+  const datos = hoja.getRange(2, 1, ultima - 1, SOCIOS_COLS.length).getValues();
+  const out = datos.map(function (f) {
+    return {
+      recibido: f[0] ? Utilities.formatDate(new Date(f[0]), 'America/Bogota', 'yyyy-MM-dd HH:mm') : '',
+      socio: String(f[1] || ''), socio_tel: String(f[2] || ''),
+      nombre: String(f[3] || ''), celular: String(f[4] || ''),
+      fecha: (f[5] instanceof Date) ? Utilities.formatDate(f[5], 'America/Bogota', 'yyyy-MM-dd') : String(f[5] || ''),
+      hora: (f[6] instanceof Date) ? Utilities.formatDate(f[6], 'America/Bogota', 'HH:mm') : String(f[6] || ''),
+      origen: String(f[7] || ''), destino: String(f[8] || ''),
+      elementos: String(f[9] || ''), otros: String(f[10] || ''), id: String(f[11] || ''),
+    };
+  });
+  return out.reverse();
 }
 
 // ───────── Finanzas (un cierre por día) ─────────
