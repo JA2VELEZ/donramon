@@ -3,167 +3,237 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>Cotiza tu trasteo</title>
-<meta name="build" content="1798735671">
+<meta name="build" content="1798747297">
 <script>
-(function(){var B="1798735671";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+location.search+(location.search?"&":"?")+"v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1798747297";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+location.search+(location.search?"&":"?")+"v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
-<meta name="description" content="Cotiza tu trasteo o mudanza: escribe tus datos, origen, destino y qué vas a mover.">
+<meta name="description" content="Cotiza tu trasteo o mudanza: datos, origen, destino y qué vas a mover. Te responden al instante por WhatsApp.">
 <meta name="theme-color" content="#c3f21f">
 <link rel="icon" href="../logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
 <style>
-  :root{ --acento:#c3f21f; --tinta:#141414; --fg:#1b1b1b; --muted:#6b6b6b; --bg:#f3f4f0; --card:#fff; --line:#e3e4df; --campo:#f6f7f3; --ok:#1a8f4c; --danger:#d23b3b; }
-  *{box-sizing:border-box} html,body{margin:0}
-  body{font-family:"Manrope",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5;-webkit-text-size-adjust:100%}
-  .wrap{max-width:640px;margin:0 auto;padding:16px 16px 40px}
-  header{display:flex;align-items:center;gap:12px;padding:14px 2px 6px}
-  header img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
-  header .nom{font-weight:800;font-size:1.05rem;line-height:1.15}
-  header .slo{color:var(--muted);font-size:.8rem;font-weight:600}
-  .hero{background:var(--acento);color:var(--tinta);border-radius:20px;padding:18px;margin:8px 0 14px}
-  .hero h1{margin:0 0 4px;font-size:1.3rem;line-height:1.2}
-  .hero p{margin:0;font-size:.92rem;font-weight:600;opacity:.85}
-  .card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;border:1px solid var(--line)}
-  .card h2{margin:0 0 4px;font-size:1.05rem}
-  label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 5px}
-  input,textarea,select{width:100%;background:var(--campo);border:2px solid var(--line);border-radius:12px;color:var(--fg);font:inherit;font-size:1.05rem;padding:13px 14px}
-  textarea{min-height:120px;resize:vertical}
-  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--acento)}
-  .row{display:flex;gap:10px}.row>*{flex:1}
-  .field.error input,.field.error textarea{border-color:var(--danger);background:#fff5f5}
-  .err{color:var(--danger);font-size:.82rem;font-weight:700;margin:5px 2px 0;display:none}
-  .field.error .err{display:block}
-  .hint{color:var(--muted);font-size:.82rem;font-weight:600;margin:4px 2px 0}
-  .ya{display:flex;gap:10px;margin-top:6px}
-  .ya button{flex:1;background:var(--campo);border:2px solid var(--line);border-radius:12px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
-  .ya button[aria-pressed="true"]{background:var(--acento);border-color:var(--acento);color:var(--tinta)}
-  .btn{width:100%;background:var(--acento);color:var(--tinta);border:0;border-radius:16px;font:inherit;font-weight:800;font-size:1.15rem;padding:16px;margin-top:4px;cursor:pointer;box-shadow:0 6px 0 #a8d617}
-  .btn:active{transform:translateY(2px);box-shadow:0 4px 0 #a8d617}
-  .ok-box{display:none;text-align:center;background:#eef9e6;border:1px solid #cfe9b7;border-radius:18px;padding:22px 18px;margin-top:14px}
-  .ok-box h2{margin:0 0 6px;color:var(--ok)}.ok-box p{margin:0;font-weight:600}
-  .pie{text-align:center;color:var(--muted);font-size:.8rem;margin-top:18px}
-  .aviso{display:none;background:#fff4f0;border:1px solid #f3c9bd;border-radius:16px;padding:18px;color:#9a3b1f;font-weight:600;text-align:center}
+  :root{
+    --bg:#ffffff; --field:#f2f1ec; --field-hover:#e9e8e1; --fg:#141414; --muted:#74736c; --line:#e2e1da;
+    --accent:#c3f21f; --accent-fg:#141414; --chip-on:#141414; --chip-on-fg:#ffffff; --danger:#c4372b;
+    --ok:#1a8f4c; --font:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){ :root{
+    --bg:#111210; --field:#1e1f1c; --field-hover:#282925; --fg:#f3f3ee; --muted:#a2a299; --line:#2f302b;
+    --chip-on:#f3f3ee; --chip-on-fg:#111210; --danger:#ff7a6e; color-scheme:dark; } }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.4}
+  .wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 150px;display:flex;flex-direction:column;gap:14px}
+  header.brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding-block:8px 2px}
+  .logo{width:120px;height:120px;border-radius:50%;background:#000;object-fit:cover;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  .brand h1{font-size:1.2rem;font-weight:800;margin:0}
+  .brand p{margin:0;color:var(--muted);font-size:.85rem}
+  .brand .conductor{font-weight:800;color:var(--fg);font-size:.95rem;background:var(--field);border:1px solid var(--line);border-radius:999px;padding:5px 14px}
+  .cta-empezar{text-align:center;background:var(--accent);color:var(--accent-fg);font-weight:800;border-radius:14px;padding:13px 16px;margin:4px 0 0;font-size:1.02rem;line-height:1.3}
+  .cta-empezar small{display:block;font-weight:600;font-size:.8rem;opacity:.82;margin-top:3px}
+  .beneficios{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:2px 0}
+  .beneficios span{background:var(--field);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:.8rem;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  h2{font-size:1.05rem;font-weight:700;margin:12px 0 0;display:flex;align-items:center;gap:8px}
+  h2 small{font-weight:500;color:var(--muted);font-size:.8rem}
+  .field{background:var(--field);border-radius:18px;padding:12px 18px;display:flex;flex-direction:column;gap:2px;border:2px solid transparent;transition:border-color .15s}
+  .field:focus-within{border-color:var(--fg)}
+  .field.error{border-color:var(--danger)}
+  .field label{font-size:.82rem;color:var(--muted);font-weight:600}
+  .field input,.field textarea{border:0;background:transparent;color:var(--fg);font:inherit;font-size:1.1rem;font-weight:600;padding:2px 0;outline:none;width:100%;min-width:0}
+  .field input::placeholder,.field textarea::placeholder{color:var(--muted);opacity:.7;font-weight:500}
+  .field textarea{resize:vertical;min-height:60px;font-size:1rem}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  @media (max-width:360px){ .row{grid-template-columns:1fr} }
+  .err-msg{color:var(--danger);font-size:.8rem;font-weight:600;display:none}
+  .field.error .err-msg{display:block}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:0;background:var(--field);color:var(--fg);font:inherit;font-weight:600;font-size:.98rem;padding:11px 16px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .chip[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-fg)}
+  .items{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media (max-width:440px){ .items{grid-template-columns:1fr} }
+  .item{background:var(--field);border-radius:16px;padding:8px 8px 8px 14px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+  .item.on{background:var(--chip-on);color:var(--chip-on-fg)}
+  .item span.name{font-weight:600;font-size:.95rem;min-width:0;overflow-wrap:break-word}
+  .stepper{display:flex;align-items:center;gap:4px;flex:none}
+  .stepper button{width:32px;height:32px;border-radius:50%;border:0;background:var(--bg);color:var(--fg);font:inherit;font-size:1.15rem;font-weight:700;cursor:pointer;line-height:1}
+  .stepper .cnt{width:2.4em;text-align:center;font:inherit;font-weight:800;font-variant-numeric:tabular-nums;border:0;background:transparent;color:inherit;padding:4px 0}
+  .vehicles{display:grid;grid-template-columns:1fr;gap:8px}
+  .veh{border:2px solid transparent;background:var(--field);color:var(--fg);border-radius:18px;padding:12px 14px;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+  .veh b{font-size:.98rem}.veh small{color:var(--muted);font-size:.8rem;font-weight:500}
+  .veh[aria-pressed="true"]{border-color:var(--fg);background:var(--field-hover)}
+  .note{color:var(--muted);font-size:.85rem;margin:0}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .bar-inner{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+  .cta{display:block;width:100%;border:0;border-radius:20px;background:var(--accent);color:var(--accent-fg);font:inherit;font-size:1.2rem;font-weight:800;padding:18px;cursor:pointer;text-align:center}
+  .cta:active{transform:scale(.99)}
+  .bar-msg{text-align:center;font-size:.85rem;font-weight:600;color:var(--danger);min-height:1em;margin:0}
+  .bar-msg.ok{color:var(--muted)}
+  .aviso{background:var(--field);border:2px solid var(--danger);border-radius:18px;padding:20px;text-align:center;font-weight:600;margin-top:20px}
+  .ok-pantalla{display:none;text-align:center;padding:24px 10px}
+  .ok-pantalla .big{font-size:3rem}
+  .ok-pantalla h2{justify-content:center;color:var(--ok)}
+  .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--chip-on);color:var(--chip-on-fg);padding:12px 16px;border-radius:14px;font-size:.92rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:.2s;pointer-events:none;text-align:center;z-index:40}
+  .toast.show{opacity:1}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <img src="../logo.jpg" alt="Logo">
-    <div>
-      <div class="nom" id="hNom">Transporte y Logística</div>
-      <div class="slo">Trasteos y fletes · Medellín y todo el país</div>
-    </div>
+  <header class="brand">
+    <img class="logo" src="../logo.jpg" alt="Logo de Transportes Don Ramón">
+    <h1>Transportes Don Ramón</h1>
+    <p>Trasteos y fletes · Medellín, Antioquia y todo el país</p>
+    <span class="conductor" id="conductor" hidden></span>
   </header>
 
-  <!-- Si el enlace no trae los datos del transportador -->
-  <div class="aviso" id="aviso">
-    ⚠️ Este enlace no está completo. Pídele a tu transportador que te comparta <b>su enlace del formulario</b> para cotizar.
+  <!-- Enlace incompleto -->
+  <div class="aviso" id="aviso" hidden>
+    ⚠️ Este enlace no está completo.<br>Pídele a tu transportador que te comparta <b>su enlace</b> para cotizar.
   </div>
 
-  <form id="form" style="display:none">
-    <div class="hero">
-      <h1>Cotiza tu trasteo 🚚</h1>
-      <p id="heroSub">Llena estos datos y te doy el precio al instante.</p>
+  <main id="form" hidden>
+    <div class="cta-empezar">📝 Cotiza tu trasteo en 1 minuto
+      <small>Llena los datos y te responden al instante por WhatsApp</small>
+    </div>
+    <div class="beneficios">
+      <span>⚡ Respuesta inmediata</span><span>💰 Precio exacto</span><span>✅ Seguro</span>
     </div>
 
-    <div class="card">
-      <h2>👤 Tus datos</h2>
-      <div class="field" id="f-nombre">
-        <label for="nombre">Nombre y apellido</label>
-        <input id="nombre" type="text" autocomplete="name" placeholder="Ej. Juana Pérez">
-        <p class="err">Escribe tu nombre.</p>
-      </div>
-      <div class="field" id="f-telefono">
-        <label for="telefono">Teléfono (WhatsApp)</label>
-        <input id="telefono" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Ej. 300 123 4567">
-        <p class="err">Escribe un teléfono válido.</p>
-      </div>
+    <h2>👤 Tus datos</h2>
+    <div class="field" id="f-nombre">
+      <label for="nombre">Nombre y apellido</label>
+      <input id="nombre" type="text" autocomplete="name" placeholder="Ej. Juana Pérez">
+      <span class="err-msg">Escribe tu nombre.</span>
+    </div>
+    <div class="field" id="f-telefono">
+      <label for="telefono">Teléfono (WhatsApp)</label>
+      <input id="telefono" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Ej. 300 123 4567">
+      <span class="err-msg">Escribe un teléfono válido.</span>
     </div>
 
-    <div class="card">
-      <h2>📅 ¿Cuándo?</h2>
-      <div class="ya" id="ya">
-        <button type="button" data-ya="no" aria-pressed="true">📅 Elegir fecha</button>
-        <button type="button" data-ya="si" aria-pressed="false">⚡ Ya mismo</button>
-      </div>
-      <div id="fechaWrap">
-        <div class="row">
-          <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
-          <div><label for="hora">Hora (opcional)</label><input id="hora" type="time"></div>
-        </div>
-      </div>
+    <h2>📅 ¿Cuándo lo necesitas?</h2>
+    <div class="chips" id="cuando">
+      <button type="button" class="chip" data-ya="no" aria-pressed="true">📅 Elegir fecha</button>
+      <button type="button" class="chip chip-now" data-ya="si" aria-pressed="false">⚡ Ya mismo</button>
+    </div>
+    <div class="row" id="fechaWrap">
+      <div class="field"><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
+      <div class="field"><label for="hora">Hora (opcional)</label><input id="hora" type="time"></div>
     </div>
 
-    <div class="card">
-      <h2>📍 ¿De dónde a dónde?</h2>
-      <div class="field" id="f-origen">
-        <label for="origen">Recojo en (barrio y municipio)</label>
-        <input id="origen" type="text" placeholder="Ej. Belén, Medellín">
-        <p class="err">Escribe de dónde se recoge.</p>
-      </div>
-      <div class="field" id="f-destino">
-        <label for="destino">Entrego en (barrio y municipio)</label>
-        <input id="destino" type="text" placeholder="Ej. Sabaneta">
-        <p class="err">Escribe a dónde se lleva.</p>
-      </div>
+    <h2>📍 ¿De dónde a dónde?</h2>
+    <div class="field" id="f-origen">
+      <label for="origen">Recojo en (barrio y municipio)</label>
+      <input id="origen" type="text" placeholder="Ej. Belén, Medellín">
+      <span class="err-msg">Escribe de dónde se recoge.</span>
+    </div>
+    <div class="field" id="f-destino">
+      <label for="destino">Entrego en (barrio y municipio)</label>
+      <input id="destino" type="text" placeholder="Ej. Sabaneta">
+      <span class="err-msg">Escribe a dónde se lleva.</span>
     </div>
 
-    <div class="card">
-      <h2>📦 ¿Qué vas a mover?</h2>
-      <div class="field" id="f-elementos">
-        <label for="elementos">Lista de cosas</label>
-        <textarea id="elementos" placeholder="Ej.&#10;1 nevera&#10;1 lavadora&#10;2 camas&#10;10 cajas&#10;1 comedor de 4 puestos"></textarea>
-        <p class="err">Cuéntame qué vas a mover.</p>
-        <p class="hint">Escribe cada cosa con su cantidad. Entre más claro, mejor el precio.</p>
-      </div>
-      <label for="notas">Algo más que deba saber (opcional)</label>
-      <textarea id="notas" style="min-height:70px" placeholder="Ej. En el origen es un tercer piso con ascensor. En el destino, primer piso."></textarea>
+    <h2>📦 ¿Qué vas a mover? <small>toca + en lo que llevas</small></h2>
+    <div class="items" id="items"></div>
+    <div class="field" style="margin-top:8px">
+      <label for="otros">Otros elementos o detalles (opcional)</label>
+      <textarea id="otros" placeholder="Ej. 1 bicicleta, 1 espejo grande. En el origen es tercer piso con ascensor."></textarea>
     </div>
 
-    <button type="submit" class="btn">✅ Enviar y cotizar por WhatsApp</button>
+    <h2>🚚 ¿Qué vehículo crees que necesitas? <small>opcional</small></h2>
+    <div class="vehicles" id="vehicles"></div>
 
-    <div class="ok-box" id="okBox">
-      <h2>¡Gracias! ✅</h2>
-      <p>Se abrió WhatsApp con tu solicitud. Solo toca <b>enviar</b> y te cotizo al instante.</p>
+    <div class="ok-pantalla" id="okPantalla">
+      <div class="big">✅</div>
+      <h2>¡Listo!</h2>
+      <p class="note">Se abrió WhatsApp con tu solicitud. Solo toca <b>enviar</b> y te responden al instante.</p>
     </div>
-  </form>
 
-  <p class="pie">Formulario de <b>Transportes Don Ramón</b> · transporte independiente</p>
+    <p class="note" style="text-align:center">Formulario de <b>Transportes Don Ramón</b> · transporte independiente</p>
+  </main>
 </div>
+
+<div class="bar" id="bar" hidden>
+  <div class="bar-inner">
+    <button type="button" class="cta" id="enviar">✅ Enviar y cotizar por WhatsApp</button>
+    <p class="bar-msg ok" id="barMsg">Es gratis y sin compromiso.</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
   var HOJA = "https://script.google.com/macros/s/AKfycbymUjePmUjDi9a6yBtTebLadl_fh3fR9Xi4XI4drONdTocegaQF0aVHF-la1fphIHtqUQ/exec";
+  var ITEMS = ["Cama sencilla","Cama doble","Camas desarmables","Colchón","Nevera","Lavadora","Estufa","Sofá","Comedor","Sillas","Mesas","Closet / armario","Escritorio","Televisor","Cajas","Bolsas","Moto","Mercancía"];
+  var VEHICULOS = [
+    { nombre:"🚚 Camión mediano (3 toneladas)", desc:"Para trasteos completos: muebles, electrodomésticos, apartamentos y casas" },
+    { nombre:"🛻 Camioneta", desc:"Para pocas cosas: una nevera, una lavadora, muebles pequeños o pocos elementos" },
+  ];
+  var counts = {};   // cantidades de cada elemento
   var $ = function(id){ return document.getElementById(id); };
   function qs(k){ try { return new URLSearchParams(location.search).get(k) || ""; } catch(e){ return ""; } }
 
-  // Datos del transportador (socio) que vienen en el enlace: s = nombre, t = WhatsApp
   var SOCIO = (qs("s") || "").trim();
   var SOCIO_TEL = (qs("t") || "").replace(/\D/g, "");
   if (SOCIO_TEL.length === 10) SOCIO_TEL = "57" + SOCIO_TEL;
 
   if (!SOCIO_TEL || SOCIO_TEL.length < 11) {
-    $("aviso").style.display = "block";
+    $("aviso").hidden = false;
   } else {
-    $("form").style.display = "block";
-    if (SOCIO) { $("hNom").textContent = SOCIO; $("heroSub").textContent = "Con " + SOCIO + ": llena estos datos y te doy el precio al instante."; }
+    $("form").hidden = false; $("bar").hidden = false;
+    if (SOCIO) { $("conductor").hidden = false; $("conductor").textContent = "🚚 Tu transportador: " + SOCIO; }
+    construir();
   }
 
-  // Ya mismo / fecha
+  // ---- Elementos (contador +/-) ----
+  function construir() {
+    var cajaI = $("items");
+    ITEMS.forEach(function(name){
+      counts[name] = 0;
+      var it = document.createElement("div"); it.className = "item"; it.dataset.name = name;
+      it.innerHTML = '<span class="name">' + name + '</span>' +
+        '<div class="stepper"><button type="button" aria-label="Quitar">−</button>' +
+        '<span class="cnt">0</span><button type="button" aria-label="Agregar">+</button></div>';
+      var btns = it.querySelectorAll("button"); var cnt = it.querySelector(".cnt");
+      btns[0].addEventListener("click", function(){ fijar(name, counts[name]-1, it, cnt); });
+      btns[1].addEventListener("click", function(){ fijar(name, counts[name]+1, it, cnt); });
+      cajaI.appendChild(it);
+    });
+    var cajaV = $("vehicles");
+    VEHICULOS.forEach(function(v){
+      var b = document.createElement("button"); b.type="button"; b.className="veh"; b.setAttribute("aria-pressed","false");
+      b.dataset.v = v.nombre;
+      b.innerHTML = "<b>" + v.nombre + "</b><small>" + v.desc + "</small>";
+      b.addEventListener("click", function(){
+        var ya = b.getAttribute("aria-pressed") === "true";
+        [].forEach.call(cajaV.children, function(x){ x.setAttribute("aria-pressed","false"); });
+        b.setAttribute("aria-pressed", ya ? "false" : "true");
+      });
+      cajaV.appendChild(b);
+    });
+  }
+  function fijar(name, val, it, cnt){
+    val = Math.max(0, Math.min(99, val));
+    counts[name] = val; cnt.textContent = val;
+    it.classList.toggle("on", val > 0);
+  }
+
+  // ---- Ya mismo / fecha ----
   var YA = "no";
-  $("ya").addEventListener("click", function(e){
+  $("cuando").addEventListener("click", function(e){
     var b = e.target.closest("button"); if (!b) return;
     YA = b.dataset.ya;
-    [].forEach.call($("ya").children, function(x){ x.setAttribute("aria-pressed", String(x === b)); });
-    $("fechaWrap").style.display = (YA === "si") ? "none" : "block";
+    [].forEach.call($("cuando").children, function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+    $("fechaWrap").style.display = (YA === "si") ? "none" : "grid";
   });
 
-  ["nombre","telefono","origen","destino","elementos"].forEach(function(id){
+  ["nombre","telefono","origen","destino"].forEach(function(id){
     $(id).addEventListener("input", function(){ $("f-"+id).classList.remove("error"); });
   });
   $("telefono").addEventListener("input", function(e){ e.target.value = e.target.value.replace(/[^\d\s]/g, ""); });
 
+  function toast(t){ var e=$("toast"); e.textContent=t; e.classList.add("show"); setTimeout(function(){ e.classList.remove("show"); }, 2200); }
+  function vehiculo(){ var b = $("vehicles").querySelector('[aria-pressed="true"]'); return b ? b.dataset.v : ""; }
   function fechaBonita(f){
     var m = String(f||"").match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m) return "";
     var dias=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
@@ -171,6 +241,7 @@
     var dt=new Date(+m[1],+m[2]-1,+m[3]);
     return dias[dt.getDay()]+", "+(+m[3])+" de "+meses[+m[2]-1]+" de "+m[1];
   }
+  function listaElementos(){ return ITEMS.filter(function(n){ return counts[n] > 0; }).map(function(n){ return counts[n] + " × " + n; }); }
 
   function guardarEnHoja(datos){
     if (!HOJA) return;
@@ -178,8 +249,7 @@
     try { if (navigator.sendBeacon && navigator.sendBeacon(HOJA, new Blob([body], { type:"text/plain;charset=utf-8" }))) return; } catch(_){}
     try { fetch(HOJA, { method:"POST", mode:"no-cors", keepalive:true, headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:body }).catch(function(){}); } catch(_){}
   }
-
-  function mensajeWhatsApp(d){
+  function mensajeWhatsApp(d, elems){
     var L = [
       "¡Hola" + (SOCIO ? " " + SOCIO : "") + "! 👋 Quiero cotizar un trasteo 🚚",
       "",
@@ -189,17 +259,17 @@
       "",
       "📍 *Recojo en:* " + d.origen,
       "🏁 *Entrego en:* " + d.destino,
-      "",
-      "📦 *Qué voy a mover:*",
-      d.elementos,
     ];
-    if (d.otros) L.push("", "📝 *Nota:* " + d.otros);
+    if (d.vehiculo) L.push("🚚 *Vehículo:* " + d.vehiculo);
+    L.push("", "📦 *Qué voy a mover:*");
+    elems.forEach(function(x){ L.push("🔹 " + x); });
+    if (d.otros) L.push("🔹 " + d.otros);
     L.push("", "Quedo atento(a) al precio. ¡Gracias! 🙌");
     return "https://api.whatsapp.com/send?phone=" + SOCIO_TEL + "&text=" + encodeURIComponent(L.join("\n"));
   }
 
-  $("form").addEventListener("submit", function(e){
-    e.preventDefault();
+  $("enviar").addEventListener("click", function(){
+    var elems = listaElementos();
     var d = {
       nombre: $("nombre").value.trim(),
       celular: $("telefono").value.replace(/\D/g, ""),
@@ -208,27 +278,40 @@
       hora: YA === "si" ? "" : $("hora").value,
       origen: $("origen").value.trim(),
       destino: $("destino").value.trim(),
-      elementos: $("elementos").value.trim(),
-      otros: $("notas").value.trim(),
+      vehiculo: vehiculo(),
+      otros: $("otros").value.trim(),
     };
     var errs = [];
     if (d.nombre.length < 2) errs.push("nombre");
     if (d.celular.length < 7) errs.push("telefono");
     if (!d.origen) errs.push("origen");
     if (!d.destino) errs.push("destino");
-    if (!d.elementos) errs.push("elementos");
-    ["nombre","telefono","origen","destino","elementos"].forEach(function(id){ $("f-"+id).classList.remove("error"); });
+    ["nombre","telefono","origen","destino"].forEach(function(id){ $("f-"+id).classList.remove("error"); });
     if (errs.length) {
-      errs.forEach(function(id){ var k = id === "telefono" ? "telefono" : id; $("f-"+k).classList.add("error"); });
-      $("f-"+(errs[0]==="telefono"?"telefono":errs[0])).scrollIntoView({ behavior:"smooth", block:"center" });
+      errs.forEach(function(id){ $("f-"+id).classList.add("error"); });
+      $("barMsg").className = "bar-msg"; $("barMsg").textContent = "Completa lo que falta (en rojo).";
+      $("f-"+errs[0]).scrollIntoView({ behavior:"smooth", block:"center" });
       return;
     }
-    // Guarda en la base de datos de Don Ramón (para estadística) y abre WhatsApp al socio
-    var datos = Object.assign({ tipo:"socio", socio: SOCIO, socio_tel: SOCIO_TEL, id: Date.now().toString(36) + Math.random().toString(36).slice(2,7) }, d);
+    if (!elems.length && !d.otros) {
+      $("barMsg").className = "bar-msg"; $("barMsg").textContent = "Dinos al menos una cosa que vas a mover.";
+      $("items").scrollIntoView({ behavior:"smooth", block:"center" });
+      return;
+    }
+    // Guarda en la base de datos de Don Ramón (estadística) y abre WhatsApp al conductor
+    var elementos = elems.join(", ");
+    var datos = {
+      tipo:"socio", socio: SOCIO, socio_tel: SOCIO_TEL,
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+      nombre:d.nombre, celular:d.celular, ya_mismo:d.ya_mismo, fecha:d.fecha, hora:d.hora,
+      origen:d.origen, destino:d.destino,
+      elementos: elementos,
+      otros: (d.otros ? d.otros : "") + (d.vehiculo ? (d.otros ? " · " : "") + "Vehículo: " + d.vehiculo : ""),
+    };
     guardarEnHoja(datos);
-    var url = mensajeWhatsApp(d);
-    $("okBox").style.display = "block";
-    $("okBox").scrollIntoView({ behavior:"smooth", block:"center" });
+    var url = mensajeWhatsApp(d, elems);
+    $("okPantalla").style.display = "block";
+    $("okPantalla").scrollIntoView({ behavior:"smooth", block:"center" });
     window.location.href = url;
   });
 </script>
