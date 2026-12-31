@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Panel Don Ramón</title>
-<meta name="build" content="1798730822">
+<meta name="build" content="1798731354">
 <script>
 // Si el celular tiene guardada una versión vieja, carga la nueva automáticamente
-(function(){var B="1798730822";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
+(function(){var B="1798731354";try{fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(m&&m[1]!==B){var k="rl"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+m[1])}}).catch(function(){})}catch(e){}})();
 </script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141414">
@@ -1531,7 +1531,7 @@ function elementosLibre(txt) {
       }
       if (!name || !/\p{L}/u.test(name)) return;
       if (qty < 1 || qty > 999) return;
-      if (/\b(carrera|calle|cra|cll|avenida|av|diagonal|transversal|municipio|barrio|piso|ascensor|tel[eé]fono|celular|whatsapp|fecha|origen|destino|salida|llegada|recogida|entrega)\b|#|→|\bhasta\b|\bdesde\b/i.test(name)) return;
+      if (/\b(carrera|calle|cra|cll|avenida|av|diagonal|transversal|municipio|barrio|departamento|piso|ascensor|tel[eé]fono|celular|whatsapp|fecha|hora|nombre|nombres|apellido|apellidos|correo|email|precio|valor|veh[ií]culo|modalidad|origen|destino|salida|llegada|recogida|entrega)\b|#|→|\+?57\s*\d|\bhasta\b|\bdesde\b/i.test(name)) return;
       name = name.replace(/\s*[.;]\s*$/, "").trim();
       items.push(qty + " × " + name); total += qty; usoLinea = true;
     });
@@ -1559,7 +1559,9 @@ function parseLibre(txt) {
   if (nombres.length) d.nombre = nombres[0];
   if (!d.nombre) { const nm = cuerpoTxt.match(/\bnombre\s*(?:del?\s+cliente)?\s*:?\s*([\p{L}][\p{L}\s.'-]{2,40})/iu); if (nm) d.nombre = limpiarNombre(nm[1]); }
   if (!d.nombre) { const nm2 = cuerpoTxt.match(/\b(?:soy|me llamo|mi nombre es|habla|le escribe)\s+((?:[A-ZÁÉÍÓÚÑ][\p{L}'’.-]+)(?:\s+[A-ZÁÉÍÓÚÑ][\p{L}'’.-]+){0,3})/u); if (nm2) d.nombre = limpiarNombre(nm2[1]); }
-  const cel = (orig.match(/\b3\d{9}\b/) || orig.match(/\b\d{10}\b/) || [])[0]; if (cel) d.celular = cel;
+  // Celular colombiano: acepta +57, espacios o guiones (ej. "+57 314 7473269", "314 747 3269", "3147473269")
+  const celRaw = (orig.match(/(?:\+?57[\s.\-]*)?3\d{2}[\s.\-]?\d{3}[\s.\-]?\d{4}/) || orig.match(/\b\d{10}\b/) || [])[0];
+  if (celRaw) { let n = String(celRaw).replace(/\D/g, ""); if (n.length > 10) n = n.slice(-10); if (n.length === 10) d.celular = n; }
   // Fecha del trasteo
   const fch = fechaLibre(orig); if (fch) d.fecha = fch;
   if (!d.fecha && /\b(ya mismo|hoy mismo|para hoy|urgente|lo antes posible|ahora mismo)\b/i.test(orig)) { d.ya_mismo = "Sí"; d.fecha = hoyISO(); }
@@ -1569,7 +1571,13 @@ function parseLibre(txt) {
   // "Otros / detalles": lo que no es elemento (notas de acceso, piso, media cuadra, etc.)
   if (el.items.length) {
     const usadas = new Set(el.usadas);
-    const notas = orig.split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !usadas.has(s) && !/^\*?\s*lista\s+de\s+elementos/i.test(s));
+    const soloDig = (s) => String(s).replace(/\D/g, "");
+    const notas = orig.split(/\r?\n/).map((s) => s.trim()).filter((s) =>
+      s && !usadas.has(s)
+      && !/^\*?\s*lista\s+de\s+elementos/i.test(s)
+      && !/^(?:👤\s*)?\*?\s*nombres?\b/i.test(s)        // quita la línea "Nombre ..."
+      && !(d.celular && soloDig(s).includes(d.celular) && soloDig(s).length <= 15) // quita la línea del teléfono
+    );
     d.otros = notas.join(" · ").slice(0, 1900);
   }
   // Precio: cifras de dinero (70000 COL$, COL$ 70.000, $70.000, COP 70000, 70 mil…)
